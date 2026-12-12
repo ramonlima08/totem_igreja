@@ -1,0 +1,56 @@
+import { Suspense } from "react";
+
+import { UserMenu, UserMenuSkeleton } from "@/app/_components/user-menu";
+import { requireChurchAccess } from "@/lib/church-access";
+import { CHURCH_ROLE_LABEL } from "@/shared/kernel/church-access";
+import { NavLinks } from "@/shared/ui/nav-links";
+import { PanelShell } from "@/shared/ui/panel-shell";
+
+export default function ChurchLayout({ children, params }: LayoutProps<"/admin/igrejas/[slug]">) {
+  return (
+    <PanelShell
+      area="Painel da igreja"
+      nav={
+        <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-white/10" />}>
+          <ChurchNav params={params} />
+        </Suspense>
+      }
+      user={
+        <Suspense fallback={<UserMenuSkeleton />}>
+          <UserMenu area="admin" />
+        </Suspense>
+      }
+    >
+      {children}
+    </PanelShell>
+  );
+}
+
+async function ChurchNav({ params }: Pick<LayoutProps<"/admin/igrejas/[slug]">, "params">) {
+  const { slug } = await params;
+  const access = await requireChurchAccess(slug);
+  const base = `/admin/igrejas/${access.tenant.slug}`;
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl bg-white/10 px-4 py-3">
+        <p className="truncate font-bold">{access.tenant.name}</p>
+        <p className="text-xs text-brand-100">{CHURCH_ROLE_LABEL[access.role]}</p>
+      </div>
+      <NavLinks
+        items={[
+          { href: base, label: "Visão geral" },
+          { href: `${base}/menu`, label: "Menu do totem" },
+        ]}
+      />
+      <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 text-xs font-semibold lg:flex-col">
+        <a href={`/totem/${access.tenant.slug}`} target="_blank" rel="noreferrer" className="text-accent-300 hover:underline">
+          Abrir o totem ↗
+        </a>
+        <a href="/admin" className="text-brand-100 hover:text-white">
+          ← Suas igrejas
+        </a>
+      </div>
+    </div>
+  );
+}

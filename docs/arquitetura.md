@@ -148,3 +148,18 @@ drizzle/                # migrations SQL versionadas
   scripts para outro banco (o `dotenv` não sobrescreve variáveis já definidas).
 - Demonstração: `npm run db:seed:demo` (conteúdo fictício da Igreja One) e `npm run start:tablet`
   (servidor na rede local). Chaves Pix e links do seed são de exemplo (`example.com`).
+
+## Painel da igreja (`/admin/igrejas/[slug]`)
+
+- **Acesso:** `requireChurchAccess(slug)` (`src/lib/church-access.ts`) resolve a igreja pelo slug e o
+  papel do usuário (`ChurchAccess` em `shared/kernel/church-access.ts`). Quem não é da equipe recebe
+  404. Super admin entra com papel `platform`.
+- **Permissões** ficam em funções puras do kernel (ex.: `canManageMenu`), usadas pelos casos de uso —
+  a RLS garante o isolamento por igreja; o papel decide o que cada um pode fazer.
+- **Módulo `content`**: casos de uso de edição do que o totem mostra. Recebem o `ChurchAccess`
+  (nunca um tenant vindo do formulário). Primeiro recurso: menu do totem (mostrar/ocultar, renomear,
+  ordenar).
+- **Server actions** do painel: validam a entrada com zod, chamam `requireChurchAccess` de novo e o
+  caso de uso, e usam `refresh()` (`next/cache`) para atualizar a tela.
+- Rotas: área geral em `(admin)/admin/(geral)` (lista de igrejas, alterar senha); cada igreja tem
+  layout próprio com navegação em `admin/igrejas/[slug]`.

@@ -7,7 +7,7 @@ import { BrandMark } from "@/shared/ui/brand-mark";
 
 import { Clock } from "./clock";
 import { dayLabel, formatEventDate, formatTime, greeting, isHappeningNow, nextService } from "./format";
-import { ModuleIcon } from "./icons";
+import { ModuleIcon } from "@/shared/ui/icons";
 import type { Navigate } from "./kiosk-app";
 import { THEME_GRADIENT, TILE_TONES } from "./theme";
 

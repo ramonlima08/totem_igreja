@@ -7,7 +7,7 @@ import type { Leader, PageSection, PixOption, QrLink, Service, Testimony } from 
 
 import { Empty } from "./empty";
 import { WEEKDAYS, formatTime, initials, isHappeningNow, zonedNow } from "./format";
-import { LinkIcon } from "./icons";
+import { LinkIcon } from "@/shared/ui/icons";
 
 const card = "rounded-[1.75rem] bg-white p-8 shadow-sm ring-1 ring-brand-100/70";
 const rise = (index: number) => ({ animationDelay: `${Math.min(index, 10) * 60}ms` });

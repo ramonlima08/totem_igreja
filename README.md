@@ -175,7 +175,8 @@ npm run dev
 |---|---|
 | http://localhost:3000/login | Login do painel |
 | http://localhost:3000/platform/igrejas | Plataforma: cadastro de igrejas (super admin) |
-| http://localhost:3000/admin | Painel da igreja |
+| http://localhost:3000/admin | Suas igrejas (abre o painel de cada uma) |
+| http://localhost:3000/admin/igrejas/igreja-one/menu | Menu do totem da Igreja One |
 | http://localhost:3000/admin/senha | Alterar senha |
 | http://localhost:3000/totem/igreja-one | **Totem da Igreja One** |
 
@@ -302,7 +303,8 @@ inscrições da igreja (a senha é mantida).
 - [x] Telas do totem (descanso, menu e os 14 módulos)
 - [x] Formulários do totem gravando na caixa de entrada
 - [x] Troca de senha no painel
-- [ ] Painel de conteúdo da igreja (módulos, cultos, eventos, líderes…)
+- [x] Painel da igreja: acesso por equipe e menu do totem (mostrar, ocultar, renomear, ordenar)
+- [ ] Conteúdo no painel (cultos, eventos, grupos, líderes, páginas, Pix…)
 - [ ] Caixa de entrada no painel
 - [ ] Envio de WhatsApp aos líderes (Evolution API)
 - [ ] Pareamento de totens e modo offline completo (Service Worker + fila)

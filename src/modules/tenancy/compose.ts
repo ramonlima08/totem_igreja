@@ -1,6 +1,7 @@
 import type { RunInContext } from "@/db/context";
 
 import { makeCreateTenant } from "./application/create-tenant";
+import { makeGetChurchAccess } from "./application/get-church-access";
 import { makeListMyTenants } from "./application/list-my-tenants";
 import { makeListPlans } from "./application/list-plans";
 import { makeListTenants } from "./application/list-tenants";
@@ -18,6 +19,7 @@ export function composeTenancy(run: RunInContext) {
 
   return {
     createTenant: makeCreateTenant({ tenants, plans, users, hasher }),
+    getChurchAccess: makeGetChurchAccess({ tenants }),
     listTenants: makeListTenants({ tenants }),
     listMyTenants: makeListMyTenants({ tenants }),
     listPlans: makeListPlans({ plans }),

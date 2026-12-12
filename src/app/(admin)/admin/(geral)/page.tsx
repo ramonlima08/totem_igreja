@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { requireUser } from "@/lib/session";
@@ -35,11 +36,16 @@ async function MyChurches() {
   return (
     <ul className="grid gap-4 sm:grid-cols-2">
       {churches.map((church) => (
-        <li key={church.id} className="rounded-card bg-white p-6 shadow-sm ring-1 ring-brand-100/60">
-          <p className="text-xs font-semibold uppercase tracking-widest text-accent-600">{ROLE_LABEL[church.role]}</p>
-          <p className="mt-2 text-xl font-bold text-brand-800">{church.name}</p>
-          <p className="text-sm text-muted">/{church.slug}</p>
-          <p className="mt-4 text-sm text-muted">O painel de conteúdo desta igreja chega na próxima etapa.</p>
+        <li key={church.id}>
+          <Link
+            href={`/admin/igrejas/${church.slug}`}
+            className="block rounded-card bg-white p-6 shadow-sm ring-1 ring-brand-100/60 transition hover:-translate-y-0.5 hover:ring-brand-300"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-accent-600">{ROLE_LABEL[church.role]}</p>
+            <p className="mt-2 text-xl font-bold text-brand-800">{church.name}</p>
+            <p className="text-sm text-muted">/{church.slug}</p>
+            <p className="mt-4 text-sm font-semibold text-brand-600">Abrir painel →</p>
+          </Link>
         </li>
       ))}
     </ul>

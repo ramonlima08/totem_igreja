@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
 import { BrandMark } from "./brand-mark";
-import { NavLinks, type NavItem } from "./nav-links";
 
 type PanelShellProps = {
   area: string;
-  nav: NavItem[];
+  /** Navegação da área (ex.: <NavLinks items={...} />). */
+  nav: ReactNode;
   user: ReactNode;
   children: ReactNode;
 };
@@ -22,7 +22,7 @@ export function PanelShell({ area, nav, user, children }: PanelShellProps) {
             <p className="text-xs font-semibold uppercase tracking-widest text-accent-300">{area}</p>
           </div>
         </div>
-        <NavLinks items={nav} />
+        {nav}
         <div className="lg:mt-auto">{user}</div>
       </aside>
       <main className="flex-1 p-5 sm:p-8 lg:p-10">

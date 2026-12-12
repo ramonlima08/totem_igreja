@@ -1,6 +1,7 @@
-import { asc, count, eq } from "drizzle-orm";
+import { and, asc, count, eq } from "drizzle-orm";
 
 import type { RunInContext } from "@/db/context";
+import type { ChurchAccess } from "@/shared/kernel/church-access";
 import { isUniqueViolation } from "@/db/errors";
 import { accounts, plans, tenantMembers, tenantModules, tenants, users } from "@/db/schema";
 
@@ -49,6 +50,32 @@ export class DrizzleTenantRepository implements TenantRepository {
         .where(eq(tenantMembers.userId, userId))
         .orderBy(asc(tenants.name)),
     );
+  }
+
+  async findAccess(slug: string, actor: Actor): Promise<ChurchAccess | null> {
+    if (actor.isSuperAdmin) {
+      const [tenant] = await this.run({ platform: true, userId: actor.userId }, (tx) =>
+        tx
+          .select({ id: tenants.id, slug: tenants.slug, name: tenants.name })
+          .from(tenants)
+          .where(and(eq(tenants.slug, slug), eq(tenants.status, "active")))
+          .limit(1),
+      );
+      return tenant ? { tenant, userId: actor.userId, role: "platform" } : null;
+    }
+
+    // Sem modo plataforma: a RLS só devolve vínculos do próprio usuário.
+    const [row] = await this.run({ userId: actor.userId }, (tx) =>
+      tx
+        .select({ id: tenants.id, slug: tenants.slug, name: tenants.name, role: tenantMembers.role })
+        .from(tenantMembers)
+        .innerJoin(tenants, eq(tenants.id, tenantMembers.tenantId))
+        .where(and(eq(tenantMembers.userId, actor.userId), eq(tenants.slug, slug), eq(tenants.status, "active")))
+        .limit(1),
+    );
+    if (!row) return null;
+    const { role, ...tenant } = row;
+    return { tenant, userId: actor.userId, role };
   }
 
   slugExists(slug: string): Promise<boolean> {

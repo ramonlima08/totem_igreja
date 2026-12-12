@@ -6,7 +6,7 @@ import type { KioskModule, KioskSnapshot } from "@/modules/kiosk/domain/snapshot
 
 import { DirectoryView } from "./directory-view";
 import { EnrollableView } from "./enrollable-view";
-import { ModuleIcon } from "./icons";
+import { ModuleIcon } from "@/shared/ui/icons";
 import { KioskForm } from "./kiosk-form";
 import type { Navigate, Screen } from "./kiosk-app";
 import { MediaView, PageView, PeopleView, QrCodesView, ScheduleView } from "./views";
