@@ -77,6 +77,13 @@ drizzle/                # migrations SQL versionadas
   id gerado no próprio aparelho (idempotência da fila offline). O totem não lê
   inscrições (RLS), então não dá para usar `ON CONFLICT DO NOTHING`: o servidor
   insere e trata chave duplicada (`23505`) como "já recebido".
+- **Segredos de integração** (chave da Evolution API / Meta): cifrados pela
+  aplicação (AES-GCM, chave no ambiente) antes de gravar em
+  `messaging_configs.secret_ciphertext`; o banco nunca guarda o texto puro.
+- **Avisos aos líderes**: a inscrição e as linhas de `notification_outbox` são
+  gravadas na mesma transação; um worker envia em modo plataforma com
+  `FOR UPDATE SKIP LOCKED` e reagenda falhas. O envio fica atrás de uma porta
+  (`MessagingProvider`) com implementações Evolution e Meta.
 - **Inscrição com vagas limitadas**: só online. Sem internet, o totem mostra aviso
   de instabilidade e não abre o formulário. Itens sem limite aceitam a fila offline.
   O banco recusa com SQLSTATE `TI001` (vagas esgotadas) e `TI002` (inscrições

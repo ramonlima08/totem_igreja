@@ -1,0 +1,2 @@
+ALTER TABLE "messaging_configs" DROP CONSTRAINT "messaging_configs_evolution_url";--> statement-breakpoint
+ALTER TABLE "messaging_configs" ADD CONSTRAINT "messaging_configs_evolution_url" CHECK ("messaging_configs"."provider" <> 'evolution' OR coalesce("messaging_configs"."base_url" ~ '^https?://', false));

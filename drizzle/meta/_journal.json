@@ -64,6 +64,27 @@
       "when": 1797091880963,
       "tag": "0008_grupo4_rls_regras",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797092278053,
+      "tag": "0009_grupo5_avisos_whatsapp",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797092290548,
+      "tag": "0010_grupo5_rls_regras",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797092373136,
+      "tag": "0011_corrige_url_evolution",
+      "breakpoints": true
     }
   ]
 }
