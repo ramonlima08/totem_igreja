@@ -5,3 +5,5 @@ export * from "./modules";
 export * from "./content";
 export * from "./inbox";
 export * from "./messaging";
+export * from "./devices";
+export * from "./audit";

@@ -84,6 +84,15 @@ drizzle/                # migrations SQL versionadas
   gravadas na mesma transação; um worker envia em modo plataforma com
   `FOR UPDATE SKIP LOCKED` e reagenda falhas. O envio fica atrás de uma porta
   (`MessagingProvider`) com implementações Evolution e Meta.
+- **Totem**: pareia com código curto (`devices.pairing_code`, validade curta) e
+  recebe um token aleatório; o banco guarda só o SHA-256 (`token_hash`). Busca
+  por código/token roda em modo plataforma (`withPlatform`) e depois toda a
+  requisição usa `withTenant` da igreja do aparelho. Limite do plano: `TI003`.
+- **Auditoria**: trigger `app.audit_row()` em tenants, tenant_members,
+  member_module_permissions, pix_keys, messaging_configs e devices; segredos
+  mascarados e heartbeat ignorado. `audit_log` não aceita UPDATE/DELETE (exceto
+  retenção com `SET LOCAL app.audit_purge = 'on'`). Para tabela nova sensível,
+  criar o trigger com as colunas da chave como argumentos.
 - **Inscrição com vagas limitadas**: só online. Sem internet, o totem mostra aviso
   de instabilidade e não abre o formulário. Itens sem limite aceitam a fila offline.
   O banco recusa com SQLSTATE `TI001` (vagas esgotadas) e `TI002` (inscrições

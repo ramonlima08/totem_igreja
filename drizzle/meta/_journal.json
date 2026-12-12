@@ -85,6 +85,20 @@
       "when": 1797092373136,
       "tag": "0011_corrige_url_evolution",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797093102436,
+      "tag": "0012_grupo6_7_totens_auditoria",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797093118010,
+      "tag": "0013_grupo6_7_rls_auditoria",
+      "breakpoints": true
     }
   ]
 }

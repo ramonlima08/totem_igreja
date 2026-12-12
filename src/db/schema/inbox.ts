@@ -114,6 +114,8 @@ export const submissions = pgTable(
     itemId: uuid("item_id"),
     lifeGroupId: uuid("life_group_id"),
     personId: uuid("person_id"),
+    /** Totem que enviou. FK com ON DELETE SET NULL (device_id) na migration manual. */
+    deviceId: uuid("device_id"),
     /** Respostas do formulário, conforme o form_schema vigente no envio. */
     data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
     isAnonymous: boolean("is_anonymous").notNull().default(false),
