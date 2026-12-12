@@ -29,6 +29,20 @@
       "when": 1797084411867,
       "tag": "0003_grupo2_rls_catalogo",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797090014005,
+      "tag": "0004_grupo3_conteudo",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797090022154,
+      "tag": "0005_grupo3_rls_triggers",
+      "breakpoints": true
     }
   ]
 }
