@@ -1,36 +1,283 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Totem Igreja
 
-## Getting Started
+Sistema de **totem de autoatendimento para igrejas**: uma tela touch na entrada da igreja onde
+visitantes e membros conhecem a igreja, veem cultos e eventos, fazem inscrições, deixam pedidos de
+oração e contribuem via Pix — e a liderança recebe os contatos para dar o próximo passo.
 
-First, run the development server:
+Feito para atender **várias igrejas** (multi-tenant) a partir de uma única instalação, com cada
+igreja escolhendo e configurando os seus módulos.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+> **Status:** em desenvolvimento. O modelo de dados está completo, o login e o cadastro de igrejas
+> funcionam e as telas do totem estão prontas para demonstração. Painel de conteúdo da igreja,
+> modo offline completo e envio de WhatsApp são as próximas etapas.
+
+---
+
+## Sumário
+
+- [Como funciona](#como-funciona)
+- [Módulos do totem](#módulos-do-totem)
+- [Tecnologias](#tecnologias)
+- [Arquitetura](#arquitetura)
+- [Rodando localmente](#rodando-localmente)
+- [Demonstração em um tablet](#demonstração-em-um-tablet)
+- [Deploy (Vercel)](#deploy-vercel)
+- [Scripts](#scripts)
+- [Estrutura de pastas](#estrutura-de-pastas)
+- [Roadmap](#roadmap)
+
+---
+
+## Como funciona
+
+```
+┌──────────────────────┐        ┌──────────────────────────┐        ┌──────────────────┐
+│  Totem (tablet       │ HTTPS  │  Next.js (front + back)  │  SQL   │  PostgreSQL 18   │
+│  Android + Fully     │◄──────►│  telas, server actions,  │◄──────►│  multi-tenant    │
+│  Kiosk Browser)      │        │  painel administrativo   │        │  com RLS         │
+└──────────────────────┘        └────────────┬─────────────┘        └──────────────────┘
+                                             │ fila de avisos
+                                             ▼
+                                ┌──────────────────────────┐
+                                │  WhatsApp dos líderes    │
+                                │  (Evolution API → Meta)  │
+                                └──────────────────────────┘
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **No totem** — o tablet abre `https://<seu-dominio>/totem/<slug-da-igreja>` em modo quiosque.
+   Parado, ele mostra a **tela de descanso** (relógio, próximo culto e eventos em destaque). Ao
+   toque, abre o **menu** com os módulos da igreja. Sem toque por 60 s, volta ao descanso.
+2. **Inscrições e contatos** — formulários do totem (visitante, evento, batismo, grupo de vida,
+   pedido de oração…) chegam na **caixa de entrada** da igreja.
+3. **Avisos aos líderes** — cada envio pode gerar uma mensagem de WhatsApp para o responsável pelo
+   módulo/item (ex.: inscrição no Encontro de Casais → líder do ministério de casais).
+4. **Painel administrativo** — a plataforma cadastra igrejas e planos; cada igreja gerencia o seu
+   conteúdo e as suas pessoas.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Regras importantes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Isolamento por igreja:** todo dado de igreja tem `tenant_id` e é protegido por *Row Level
+  Security* no Postgres — uma igreja nunca enxerga dados de outra.
+- **Pensado para offline:** todo o conteúdo do totem é entregue como um único *snapshot*; a
+  navegação acontece no próprio aparelho.
+- **Vagas limitadas offline:** se o totem estiver sem internet, eventos com vagas limitadas mostram
+  um aviso de *instabilidade momentânea* e não abrem o formulário (a vaga só pode ser confirmada no
+  servidor). Itens sem limite de vagas aceitam fila offline.
+- **Envio sem duplicidade:** o id de cada inscrição nasce no aparelho; reenviar não duplica.
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Módulos do totem
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Cada igreja ativa, ordena e renomeia os módulos que quiser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Módulo | O que mostra / faz |
+|---|---|
+| **Nossa igreja** | Quem somos, valores, versículo, visão |
+| **Nossa liderança** | Pastores e líderes com cargo e uma breve apresentação |
+| **Cultos** | Horários por dia da semana, com destaque para "acontecendo agora" |
+| **Eventos** | Próximos eventos com data, local e inscrição |
+| **Grupos de Vida** | Grupos por bairro e público, com "Quero participar" |
+| **Ministérios** | Áreas de serviço para quem quer ser voluntário |
+| **Sou visitante** | Ficha de visitante para a equipe de recepção entrar em contato |
+| **Batismo** | Inscrição para a próxima turma de batismo |
+| **Escola da Palavra** | Cursos e turmas com inscrição |
+| **Pedidos de oração** | Pedido com nome opcional (pode ser anônimo) |
+| **Dízimos e ofertas** | QR Code Pix (BR Code gerado pelo sistema) e chave para copiar |
+| **Testemunhos** | Histórias da igreja |
+| **Fale conosco** | Endereço, telefone, WhatsApp e e-mail |
+| **Redes sociais** | QR Codes para Instagram, YouTube, WhatsApp e site |
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Tecnologias
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Camada | Escolha |
+|---|---|
+| Framework | [Next.js 16](https://nextjs.org) (App Router, Server Actions, Cache Components) + React 19 |
+| Linguagem | TypeScript |
+| Estilo | Tailwind CSS 4 — tokens com a identidade visual ADVEC em `src/app/globals.css` |
+| Banco | PostgreSQL 18 + [Drizzle ORM](https://orm.drizzle.team) |
+| Autenticação | [Better Auth](https://www.better-auth.com) |
+| Validação | Zod 4 |
+| Ícones / QR | lucide-react, qrcode |
+| Totem | Tablet Android com [Fully Kiosk Browser](https://www.fully-kiosk.com) |
+| WhatsApp | Evolution API (provedor trocável — preparado para a API oficial da Meta) |
+
+---
+
+## Arquitetura
+
+O código segue **Clean Architecture por módulo**, com SOLID e Clean Code. Os detalhes estão em
+[`docs/arquitetura.md`](docs/arquitetura.md) — leia antes de contribuir.
+
+```
+src/modules/<contexto>/
+├── domain/          regras e tipos puros (sem framework, sem banco)
+├── application/     casos de uso — um por arquivo, retornam Result<T, DomainError>
+├── infrastructure/  implementações das portas (Drizzle, QR Code, hash de senha…)
+├── compose.ts       monta os casos de uso com as implementações
+└── index.ts         composition root (server-only)
+```
+
+- As dependências apontam sempre **para dentro** (infraestrutura → aplicação → domínio).
+- As rotas em `src/app` são finas: validam a entrada e chamam um caso de uso.
+- **Multi-tenant no banco:** filtro por `tenant_id` nos repositórios **e** RLS. Cada transação
+  define o contexto (`withTenant` / `withPlatform`) via `set_config`, lido pelas políticas.
+- Triggers, funções e políticas RLS ficam em migrations SQL manuais em `drizzle/`.
+  **Nunca edite uma migration já aplicada** — crie uma nova.
+
+### Modelo de dados (resumo)
+
+| Grupo | Tabelas |
+|---|---|
+| 1. Plataforma e acesso | usuários/sessões (Better Auth), planos, igrejas, membros |
+| 2. Módulos | catálogo de tipos, módulos da igreja, permissões por módulo |
+| 3. Conteúdo | seções de página, pessoas, cultos, itens (eventos, cursos…), turmas, bairros, grupos de vida, testemunhos, links, chaves Pix, slides |
+| 4. Pessoas e caixa de entrada | pessoas, termos de consentimento, envios do totem e histórico |
+| 5. Avisos | contatos, rotas de notificação, configuração do WhatsApp (segredo cifrado), modelos de mensagem, fila de saída |
+| 6. Totens | aparelhos pareados (limite por plano), snapshots de conteúdo |
+| 7. Auditoria | log imutável de alterações |
+
+---
+
+## Rodando localmente
+
+### Pré-requisitos
+
+- Node.js 20+
+- PostgreSQL 18 (local, Docker ou na nuvem)
+
+### Passo a passo
+
+```bash
+# 1. Dependências
+npm install
+
+# 2. Variáveis de ambiente
+cp .env.example .env
+#    preencha DATABASE_URL e BETTER_AUTH_SECRET
+#    (gere o segredo com: node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))")
+
+# 3. Banco
+npm run db:check      # testa a conexão
+npm run db:migrate    # cria as tabelas, funções e políticas
+
+# 4. Dados iniciais (somente desenvolvimento)
+npm run db:seed       # planos, super admin e a "Igreja One"
+npm run db:seed:demo  # conteúdo fictício completo da Igreja One
+
+# 5. Servidor
+npm run dev
+```
+
+| Endereço | O que é |
+|---|---|
+| http://localhost:3000/login | Login do painel |
+| http://localhost:3000/platform/igrejas | Plataforma: cadastro de igrejas (super admin) |
+| http://localhost:3000/admin | Painel da igreja |
+| http://localhost:3000/totem/igreja-one | **Totem da Igreja One** |
+
+> O seed cria um super admin com credenciais de desenvolvimento (veja `scripts/seed.ts`).
+> Ele se recusa a rodar com `NODE_ENV=production`. **Troque a senha em qualquer ambiente público.**
+
+---
+
+## Demonstração em um tablet
+
+Com o PC e o tablet no mesmo Wi-Fi:
+
+```bash
+npm run db:seed:demo   # atualiza as datas dos eventos de demonstração
+npm run build
+npm run start:tablet   # servidor acessível pela rede local
+```
+
+No tablet, abra `http://<IP-do-PC>:3000/totem/igreja-one` (descubra o IP com `ipconfig`). Na
+primeira execução, o Windows pode pedir para liberar o Node no firewall — permita em **rede privada**.
+
+No **Fully Kiosk Browser**, use essa URL como *Start URL* e ative o modo quiosque.
+
+> Os dados de demonstração são fictícios: chaves Pix e links usam `example.com` e não devem ser
+> usados para contribuições reais.
+
+---
+
+## Deploy (Vercel)
+
+1. Crie um PostgreSQL na nuvem (ex.: [Neon](https://neon.tech), de preferência na região São Paulo).
+2. Importe este repositório na Vercel.
+3. Configure as variáveis de ambiente:
+
+   | Variável | Valor |
+   |---|---|
+   | `DATABASE_URL` | string de conexão do banco na nuvem |
+   | `BETTER_AUTH_SECRET` | segredo aleatório **novo** (não reutilize o de desenvolvimento) |
+   | `BETTER_AUTH_URL` | endereço público, ex.: `https://totem-igreja.vercel.app` |
+
+4. Rode as migrations (e, se for demonstração, os seeds) apontando o `DATABASE_URL` local para o
+   banco da nuvem: `npm run db:migrate`.
+5. Abra `https://<seu-dominio>/totem/<slug>`.
+
+> **Produção:** o app deve conectar com um usuário do banco **sem** superuser — superusers ignoram
+> as políticas de RLS.
+
+---
+
+## Scripts
+
+| Comando | Descrição |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm start` | Servidor de produção |
+| `npm run start:tablet` | Servidor de produção acessível na rede local (porta 3000) |
+| `npm run lint` | ESLint |
+| `npm run db:check` | Testa a conexão com o banco |
+| `npm run db:generate` | Gera migration a partir do schema Drizzle |
+| `npm run db:new <nome>` | Cria migration SQL manual (triggers, RLS, funções) |
+| `npm run db:migrate` | Aplica as migrations pendentes |
+| `npm run db:studio` | Abre o Drizzle Studio |
+| `npm run db:seed` | Planos, super admin e Igreja One (dev) |
+| `npm run db:seed:demo` | Conteúdo de demonstração da Igreja One (dev) |
+
+---
+
+## Estrutura de pastas
+
+```
+├── docs/arquitetura.md       regras de arquitetura e convenções
+├── drizzle/                  migrations (SQL gerado + manual)
+├── scripts/                  seeds e utilitários de banco
+└── src/
+    ├── app/
+    │   ├── (auth)/           login
+    │   ├── (platform)/       área da plataforma (super admin)
+    │   ├── (admin)/          painel da igreja
+    │   └── (totem)/          telas do totem
+    ├── db/                   cliente, contexto de tenant (RLS) e schema Drizzle
+    ├── lib/                  auth e sessão
+    ├── modules/
+    │   ├── tenancy/          igrejas, planos, módulos padrão
+    │   └── kiosk/            snapshot do totem, Pix, envio de formulários
+    ├── shared/               kernel (Result, erros, tipos) e componentes de UI
+    └── proxy.ts              proteção das rotas do painel
+```
+
+---
+
+## Roadmap
+
+- [x] Modelo de dados multi-tenant com RLS (grupos 1–7)
+- [x] Login e cadastro de igrejas
+- [x] Telas do totem (descanso, menu e os 14 módulos)
+- [x] Formulários do totem gravando na caixa de entrada
+- [ ] Painel de conteúdo da igreja (módulos, cultos, eventos, líderes…)
+- [ ] Caixa de entrada no painel
+- [ ] Envio de WhatsApp aos líderes (Evolution API)
+- [ ] Pareamento de totens e modo offline completo (Service Worker + fila)
+- [ ] Usuário de banco sem superuser para produção
+
+---
+
+Feito com ❤️ para servir igrejas.
