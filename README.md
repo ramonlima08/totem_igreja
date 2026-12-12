@@ -176,6 +176,7 @@ npm run dev
 | http://localhost:3000/login | Login do painel |
 | http://localhost:3000/platform/igrejas | Plataforma: cadastro de igrejas (super admin) |
 | http://localhost:3000/admin | Painel da igreja |
+| http://localhost:3000/admin/senha | Alterar senha |
 | http://localhost:3000/totem/igreja-one | **Totem da Igreja One** |
 
 > O seed cria um super admin com credenciais de desenvolvimento (veja `scripts/seed.ts`).
@@ -205,22 +206,40 @@ No **Fully Kiosk Browser**, use essa URL como *Start URL* e ative o modo quiosqu
 
 ## Deploy (Vercel)
 
-1. Crie um PostgreSQL na nuvem (ex.: [Neon](https://neon.tech), de preferência na região São Paulo).
-2. Importe este repositório na Vercel.
-3. Configure as variáveis de ambiente:
+1. **Banco:** crie um PostgreSQL na Vercel (Storage → Neon) e conecte ao projeto. A Vercel cria a
+   variável `DATABASE_URL` sozinha.
+2. **Variáveis do projeto** (Settings → Environment Variables):
 
    | Variável | Valor |
    |---|---|
-   | `DATABASE_URL` | string de conexão do banco na nuvem |
+   | `DATABASE_URL` | criada pela integração do banco |
    | `BETTER_AUTH_SECRET` | segredo aleatório **novo** (não reutilize o de desenvolvimento) |
    | `BETTER_AUTH_URL` | endereço público, ex.: `https://totem-igreja.vercel.app` |
 
-4. Rode as migrations (e, se for demonstração, os seeds) apontando o `DATABASE_URL` local para o
-   banco da nuvem: `npm run db:migrate`.
-5. Abra `https://<seu-dominio>/totem/<slug>`.
+3. **Montar o banco a partir do seu PC.** Crie o arquivo `.env.vercel` (já ignorado pelo git) com a
+   conexão do banco da Vercel — de preferência a **sem pooling** (`DATABASE_URL_UNPOOLED`):
 
-> **Produção:** o app deve conectar com um usuário do banco **sem** superuser — superusers ignoram
-> as políticas de RLS.
+   ```bash
+   DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require
+   ```
+
+   Depois:
+
+   ```bash
+   npm run db:migrate:vercel      # cria tabelas, funções e políticas
+   npm run db:seed:advec:vercel   # planos, admin, ADVEC Niterói e conteúdo do totem
+   ```
+
+4. **Redeploy** na Vercel e abra `https://<seu-dominio>/totem/advec-niteroi`.
+5. **Troque a senha:** entre em `/login` com o admin do seed e vá em **Alterar senha**.
+
+> O seed da ADVEC Niterói lê `scripts/data/advec-niteroi.ts`. Preencha o bloco `NITEROI`
+> (endereço, contatos, pastores, horários e chave Pix) antes de rodar. Módulos sem conteúdo ficam
+> fora do menu. Rodar de novo atualiza o conteúdo (apaga e recria o conteúdo e as inscrições da
+> igreja) e **não** muda a senha já trocada.
+
+> **RLS:** no banco da Vercel o usuário não é superuser, então as políticas de RLS valem de verdade
+> (as tabelas usam `FORCE ROW LEVEL SECURITY`). O fluxo acima foi testado nessas condições.
 
 ---
 
@@ -240,6 +259,9 @@ No **Fully Kiosk Browser**, use essa URL como *Start URL* e ative o modo quiosqu
 | `npm run db:studio` | Abre o Drizzle Studio |
 | `npm run db:seed` | Planos, super admin e Igreja One (dev) |
 | `npm run db:seed:demo` | Conteúdo de demonstração da Igreja One (dev) |
+| `npm run db:seed:advec` | Planos, admin, ADVEC Niterói e conteúdo do totem (banco do `.env`) |
+| `npm run db:migrate:vercel` | Aplica as migrations no banco do `.env.vercel` |
+| `npm run db:seed:advec:vercel` | Seed da ADVEC Niterói no banco do `.env.vercel` |
 
 ---
 
@@ -249,6 +271,8 @@ No **Fully Kiosk Browser**, use essa URL como *Start URL* e ative o modo quiosqu
 ├── docs/arquitetura.md       regras de arquitetura e convenções
 ├── drizzle/                  migrations (SQL gerado + manual)
 ├── scripts/                  seeds e utilitários de banco
+│   ├── data/                 conteúdo de cada igreja (Igreja One, ADVEC Niterói)
+│   └── lib/                  base comum dos seeds
 └── src/
     ├── app/
     │   ├── (auth)/           login
@@ -272,6 +296,7 @@ No **Fully Kiosk Browser**, use essa URL como *Start URL* e ative o modo quiosqu
 - [x] Login e cadastro de igrejas
 - [x] Telas do totem (descanso, menu e os 14 módulos)
 - [x] Formulários do totem gravando na caixa de entrada
+- [x] Troca de senha no painel
 - [ ] Painel de conteúdo da igreja (módulos, cultos, eventos, líderes…)
 - [ ] Caixa de entrada no painel
 - [ ] Envio de WhatsApp aos líderes (Evolution API)

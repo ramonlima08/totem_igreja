@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { BrandMark } from "@/shared/ui/brand-mark";
 
 import { LoginForm } from "./login-form";
+import { PasswordChangedNotice } from "./password-changed-notice";
 
 export const metadata: Metadata = { title: "Entrar — Totem Igreja" };
 
@@ -34,6 +36,9 @@ export default function LoginPage() {
           </div>
           <h2 className="text-2xl font-extrabold text-brand-800">Entrar</h2>
           <p className="mt-1 mb-8 text-sm text-muted">Use o e-mail e a senha cadastrados pela sua igreja.</p>
+          <Suspense fallback={null}>
+            <PasswordChangedNotice />
+          </Suspense>
           <LoginForm />
         </div>
       </section>

@@ -142,5 +142,9 @@ drizzle/                # migrations SQL versionadas
   aparelho; o id da submissão nasce no aparelho (uuid v4) e reenvio vira "já recebido".
 - Itens com vagas limitadas e aparelho offline: aviso de **instabilidade momentânea**, sem campos.
 - Animações só com `transform`/`opacity` (tokens `--animate-*` em `globals.css`); alvos de toque ≥ 64 px.
+- Seeds: base comum em `scripts/lib` (`seed-base`: conexão, planos, admin, igreja; `seed-content`:
+  conteúdo do totem a partir de um objeto `ChurchContent`). O conteúdo de cada igreja fica em
+  `scripts/data/*.ts`; módulo sem conteúdo é desativado no menu. `--env-file=.env.vercel` aponta os
+  scripts para outro banco (o `dotenv` não sobrescreve variáveis já definidas).
 - Demonstração: `npm run db:seed:demo` (conteúdo fictício da Igreja One) e `npm run start:tablet`
   (servidor na rede local). Chaves Pix e links do seed são de exemplo (`example.com`).

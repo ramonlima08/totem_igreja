@@ -21,6 +21,9 @@ export async function UserMenu({ area }: { area: "admin" | "platform" }) {
           {area === "platform" ? "Ir para o painel da igreja →" : "Ir para a plataforma →"}
         </Link>
       ) : null}
+      <Link href="/admin/senha" className="block text-xs font-semibold text-brand-100 hover:text-white">
+        Alterar senha
+      </Link>
       <form action={signOut}>
         <button type="submit" className="text-xs font-semibold text-brand-100 hover:text-white">
           Sair

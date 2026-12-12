@@ -14,7 +14,10 @@
     "db:new": "drizzle-kit generate --custom --name",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx scripts/seed.ts",
-    "db:seed:demo": "tsx scripts/seed-demo.ts"
+    "db:seed:demo": "tsx scripts/seed-demo.ts",
+    "db:seed:advec": "tsx scripts/seed-advec-niteroi.ts",
+    "db:migrate:vercel": "node --env-file=.env.vercel node_modules/drizzle-kit/bin.cjs migrate",
+    "db:seed:advec:vercel": "tsx --env-file=.env.vercel scripts/seed-advec-niteroi.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.30",
