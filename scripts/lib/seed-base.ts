@@ -19,19 +19,30 @@ const PLANS = [
   { code: "completo", name: "Completo", maxDevices: 5, maxMessagesMonth: 3000 },
 ];
 
-/** Abre a conexão do seed. Não roda com NODE_ENV=production (proteção contra engano). */
-export function openSeedDb(): SeedDb {
-  if (process.env.NODE_ENV === "production") throw new Error("Seeds não rodam com NODE_ENV=production.");
-  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL não definida (.env.local, .env ou --env-file).");
+/** Conexão direta (sem pooling) quando existir — a integração Neon da Vercel cria as duas. */
+export function seedDatabaseUrl(): string | undefined {
+  return process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+}
 
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 2 });
+/**
+ * Abre a conexão do seed. Com NODE_ENV=production só abre se allowProduction
+ * (usado apenas pelo modo de primeira vez, que não apaga nada).
+ */
+export function openSeedDb({ allowProduction = false } = {}): SeedDb {
+  if (process.env.NODE_ENV === "production" && !allowProduction) {
+    throw new Error("Este seed não roda com NODE_ENV=production.");
+  }
+  const connectionString = seedDatabaseUrl();
+  if (!connectionString) throw new Error("DATABASE_URL não definida (.env.local, .env ou --env-file).");
+
+  const pool = new Pool({ connectionString, max: 2 });
   return { ...createDbContext(createDb(pool)), close: () => pool.end() };
 }
 
 /** Mostra só o servidor do banco, sem usuário nem senha. */
 export function describeDatabase(): string {
   try {
-    const url = new URL(process.env.DATABASE_URL ?? "");
+    const url = new URL(seedDatabaseUrl() ?? "");
     return `${url.hostname}${url.pathname}`;
   } catch {
     return "(DATABASE_URL inválida)";
@@ -82,8 +93,8 @@ export async function ensureSuperAdmin(db: SeedDb, admin: AdminInput, { resetPas
 
 type TenantInput = { name: string; slug: string; planCode: string; ownerEmail: string };
 
-/** Cria a igreja (com o menu padrão) pelo caso de uso, se ainda não existir. Devolve o id. */
-export async function ensureTenant(db: SeedDb, adminId: string, input: TenantInput): Promise<string> {
+/** Cria a igreja (com o menu padrão) pelo caso de uso, se ainda não existir. */
+export async function ensureTenant(db: SeedDb, adminId: string, input: TenantInput): Promise<{ id: string; created: boolean }> {
   const tenancy = composeTenancy(db.withDbContext);
   const actor = { userId: adminId, isSuperAdmin: true };
 
@@ -92,7 +103,7 @@ export async function ensureTenant(db: SeedDb, adminId: string, input: TenantInp
   const existing = listed.value.find((tenant) => tenant.slug === input.slug);
   if (existing) {
     console.log(`Igreja: ${input.name} já existe`);
-    return existing.id;
+    return { id: existing.id, created: false };
   }
 
   const plan = (await tenancy.listPlans()).find((candidate) => candidate.code === input.planCode);
@@ -107,7 +118,7 @@ export async function ensureTenant(db: SeedDb, adminId: string, input: TenantInp
 
   const created = await tenancy.listTenants(actor);
   if (!created.ok) throw new Error(created.error.message);
-  return created.value.find((tenant) => tenant.slug === input.slug)!.id;
+  return { id: created.value.find((tenant) => tenant.slug === input.slug)!.id, created: true };
 }
 
 export function runSeed(name: string, main: () => Promise<void>) {

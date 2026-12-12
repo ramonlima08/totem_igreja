@@ -216,27 +216,29 @@ No **Fully Kiosk Browser**, use essa URL como *Start URL* e ative o modo quiosqu
    | `BETTER_AUTH_SECRET` | segredo aleatório **novo** (não reutilize o de desenvolvimento) |
    | `BETTER_AUTH_URL` | endereço público, ex.: `https://totem-igreja.vercel.app` |
 
-3. **Montar o banco a partir do seu PC.** Crie o arquivo `.env.vercel` (já ignorado pelo git) com a
-   conexão do banco da Vercel — de preferência a **sem pooling** (`DATABASE_URL_UNPOOLED`):
+3. **Deploy.** A Vercel roda o script `vercel-build` (no lugar do `build`):
 
    ```bash
-   DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require
+   drizzle-kit migrate                                 # aplica só as migrations pendentes
+   tsx scripts/seed-advec-niteroi.ts --primeira-vez    # cria planos, admin e a igreja, se não existirem
+   next build
    ```
 
-   Depois:
+   O modo `--primeira-vez` é seguro a cada deploy: se a igreja já existe, não mexe em nada
+   (conteúdo, inscrições e senha ficam como estão). Migrations e seed usam
+   `DATABASE_URL_UNPOOLED` (conexão direta) quando existir.
 
-   ```bash
-   npm run db:migrate:vercel      # cria tabelas, funções e políticas
-   npm run db:seed:advec:vercel   # planos, admin, ADVEC Niterói e conteúdo do totem
-   ```
-
-4. **Redeploy** na Vercel e abra `https://<seu-dominio>/totem/advec-niteroi`.
+4. Abra `https://<seu-dominio>/totem/advec-niteroi`.
 5. **Troque a senha:** entre em `/login` com o admin do seed e vá em **Alterar senha**.
 
+**Atualizar o conteúdo depois** (ex.: depois de editar `scripts/data/advec-niteroi.ts`): crie o
+arquivo `.env.vercel` (já ignorado pelo git) com `DATABASE_URL=` + a conexão sem pooling do banco
+da Vercel e rode `npm run db:seed:advec:vercel`. Esse comando apaga e recria o conteúdo e as
+inscrições da igreja (a senha é mantida).
+
 > O seed da ADVEC Niterói lê `scripts/data/advec-niteroi.ts`. Preencha o bloco `NITEROI`
-> (endereço, contatos, pastores, horários e chave Pix) antes de rodar. Módulos sem conteúdo ficam
-> fora do menu. Rodar de novo atualiza o conteúdo (apaga e recria o conteúdo e as inscrições da
-> igreja) e **não** muda a senha já trocada.
+> (endereço, contatos, pastores, horários e chave Pix) antes do primeiro deploy. Módulos sem
+> conteúdo ficam fora do menu.
 
 > **RLS:** no banco da Vercel o usuário não é superuser, então as políticas de RLS valem de verdade
 > (as tabelas usam `FORCE ROW LEVEL SECURITY`). O fluxo acima foi testado nessas condições.
@@ -249,6 +251,7 @@ No **Fully Kiosk Browser**, use essa URL como *Start URL* e ative o modo quiosqu
 |---|---|
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` | Build de produção |
+| `npm run vercel-build` | Build na Vercel: migrations + seed de primeira vez + build |
 | `npm start` | Servidor de produção |
 | `npm run start:tablet` | Servidor de produção acessível na rede local (porta 3000) |
 | `npm run lint` | ESLint |
