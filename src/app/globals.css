@@ -1,26 +1,54 @@
 @import "tailwindcss";
 
+/*
+ * Tokens de design. Padrão: identidade visual da ADVEC
+ * (azul petróleo #097FA2, azul profundo #1F4759, dourado #D9A441 / #F0C46A).
+ * Cada igreja pode sobrescrever --brand-* e --accent-* via tenants.branding.
+ */
+@theme {
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #e8f5f9;
+  --color-brand-100: #c9e8f1;
+  --color-brand-200: #94d1e3;
+  --color-brand-300: #5bb6d1;
+  --color-brand-400: #2a9cbe;
+  --color-brand-500: #097fa2;
+  --color-brand-600: #076a88;
+  --color-brand-700: #08566e;
+  --color-brand-800: #1f4759;
+  --color-brand-900: #12303d;
+  --color-brand-950: #0a1e27;
+
+  --color-accent-50: #fdf7ea;
+  --color-accent-100: #faebc8;
+  --color-accent-200: #f5d898;
+  --color-accent-300: #f0c46a;
+  --color-accent-400: #e8b04e;
+  --color-accent-500: #d9a441;
+  --color-accent-600: #b8862f;
+  --color-accent-700: #8f6624;
+  --color-accent-800: #6b4c1d;
+  --color-accent-900: #4a3415;
+
+  --color-ink: #0a0e14;
+  --color-surface: #f0f1f4;
+  --color-muted: #69727d;
+
+  --radius-card: 1.25rem;
+  --radius-touch: 1rem;
+
+  /* Alvo mínimo de toque no totem. */
+  --spacing-touch: 4rem;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-surface);
+  color: var(--color-ink);
 }

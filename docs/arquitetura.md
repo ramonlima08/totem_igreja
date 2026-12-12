@@ -1,0 +1,99 @@
+# Arquitetura — Totem Igreja
+
+Sistema multi-tenant de totens para igrejas: um app Next.js (App Router) com o
+**totem** (público, offline-first, roda no Fully Kiosk/Android), o **admin** de
+cada igreja e o **super admin** da plataforma, sobre um único Postgres.
+
+## Princípios
+
+- **Arquitetura desacoplada (Clean Architecture / portas e adaptadores).** Regra
+  de negócio não conhece Next.js, Drizzle, Better Auth nem Evolution API. Essas
+  tecnologias ficam nas bordas e podem ser trocadas sem mexer no domínio.
+- **SOLID**, em especial:
+  - *S* — um caso de uso por arquivo, uma responsabilidade por módulo.
+  - *O/L* — novos tipos de módulo do totem e novos provedores (WhatsApp, storage)
+    entram como novas implementações de uma interface, sem `if` espalhado.
+  - *I* — interfaces pequenas e específicas (`SubmissionRepository`,
+    `MessageSender`), não um "repositório genérico" gigante.
+  - *D* — casos de uso dependem de interfaces (portas); as implementações
+    concretas são injetadas na *composition root* do módulo.
+- **Clean Code.** Nomes que explicam a intenção, funções curtas, sem comentário
+  que repete o código, sem números/strings mágicos, erros explícitos.
+- **Tenant no banco.** Banco único, schema compartilhado, coluna `tenant_id` em
+  toda tabela de igreja, com duas camadas de proteção:
+  1. Todo repositório recebe o `TenantContext` e filtra por `tenant_id`.
+  2. **RLS no Postgres** como rede de segurança: o acesso a dados de igreja roda
+     dentro de `withTenant(tenantId, fn)`, que abre uma transação e faz
+     `set_config('app.tenant_id', ..., true)`; as policies usam
+     `app.current_tenant_id()`.
+
+## Camadas e dependências
+
+```
+app/ (rotas, server actions, route handlers)   ← apresentação: fina
+   │ chama
+modules/<contexto>/application  (casos de uso)
+   │ depende de interfaces de
+modules/<contexto>/domain       (entidades, regras, portas)
+   ▲ implementadas por
+modules/<contexto>/infrastructure (Drizzle, Better Auth, Evolution, storage)
+```
+
+Regra de dependência: **as setas só apontam para dentro**. `domain` não importa
+nada de fora dele; `application` importa só `domain` e `shared/kernel`;
+`infrastructure` implementa as portas; `app/` só chama casos de uso via a
+composition root (`modules/<contexto>/index.ts`).
+
+## Estrutura de pastas
+
+```
+src/
+  app/
+    (totem)/            # telas do totem (client-side, lê o snapshot local)
+    (admin)/admin/      # painel da igreja
+    (platform)/platform/# super admin
+    api/                # route handlers (auth, sync do totem, webhooks)
+  modules/
+    tenancy/            # igrejas, planos, membros, permissões
+      domain/           # entidades, value objects, interfaces (portas)
+      application/      # casos de uso (ex.: create-tenant.ts)
+      infrastructure/   # repositórios Drizzle, adaptadores
+      index.ts          # composition root: monta casos de uso com dependências
+    content/ submissions/ notifications/ devices/ ...
+  shared/
+    kernel/             # Result, erros de domínio, ids, tipos base
+    ui/                 # design system (componentes de apresentação)
+  db/
+    schema/             # tabelas Drizzle (um arquivo por grupo)
+    index.ts            # cliente (server-only)
+    tenant.ts           # withTenant(): transação com app.tenant_id
+  lib/                  # integrações transversais (auth, env)
+drizzle/                # migrations SQL versionadas
+```
+
+## Convenções
+
+- **IDs**: `uuid` gerado com `uuidv7()` (Postgres 18). Envios do totem trazem o
+  id gerado no próprio aparelho (idempotência da fila offline).
+- **Colunas**: `snake_case` no banco, `camelCase` no TypeScript; toda tabela de
+  igreja tem `tenant_id`, `created_at`, `updated_at`.
+- **Migrations**: `npm run db:generate` a partir do schema; triggers, functions e
+  RLS em migrations SQL feitas à mão (`npm run db:new <nome>`). Nunca editar uma
+  migration já aplicada — criar outra.
+- **Erros**: casos de uso retornam `Result<T, DomainError>`; exceção só para o
+  que é realmente inesperado.
+- **Validação**: entrada externa (forms, API do totem) validada na borda antes
+  de chegar ao caso de uso.
+- **Server-only**: tudo que acessa banco ou segredos importa `server-only`.
+- **Next.js 16**: antes de usar uma API do framework, conferir o guia em
+  `node_modules/next/dist/docs/` (ver `AGENTS.md`). Ex.: `middleware` agora é
+  `proxy`.
+
+## Front-end
+
+- Tailwind CSS 4 com tokens de design em `src/app/globals.css` (`@theme`).
+- Visual moderno com a identidade da ADVEC: azul petróleo como primária,
+  dourado como destaque, fundos claros e tipografia Montserrat.
+- O tema de cada igreja (tenant) sobrescreve os tokens via `tenants.branding`.
+- Totem: animar só `transform`/`opacity`, evitar blur e sombras pesadas, alvos
+  de toque grandes (mín. 64px), textos legíveis a distância.
