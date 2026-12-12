@@ -15,6 +15,20 @@
       "when": 1797083309430,
       "tag": "0001_grupo1_funcoes_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797084406360,
+      "tag": "0002_grupo2_modulos",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797084411867,
+      "tag": "0003_grupo2_rls_catalogo",
+      "breakpoints": true
     }
   ]
 }
