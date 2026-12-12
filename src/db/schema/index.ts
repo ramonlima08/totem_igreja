@@ -3,3 +3,4 @@ export * from "./auth";
 export * from "./platform";
 export * from "./modules";
 export * from "./content";
+export * from "./inbox";

@@ -37,7 +37,6 @@ export const pageSectionKind = pgEnum("page_section_kind", [
   "values",
   "contact",
 ]);
-export const offlinePolicy = pgEnum("offline_policy", ["pre", "block"]);
 export const testimonyKind = pgEnum("testimony_kind", ["video", "text"]);
 export const qrLinkKind = pgEnum("qr_link_kind", [
   "instagram",
@@ -230,10 +229,11 @@ export const items = pgTable(
     location: text("location"),
     enrollmentOpen: boolean("enrollment_open").notNull().default(false),
     enrollmentUntil: timestampTz("enrollment_until"),
-    /** null = vagas ilimitadas. */
+    /**
+     * null = vagas ilimitadas. Com vagas limitadas, o totem sem internet mostra
+     * aviso de instabilidade e não abre o formulário (a vaga só é confirmada online).
+     */
     capacity: integer("capacity"),
-    /** Inscrição feita sem internet: aceita como pré-inscrição ou bloqueia. */
-    offlinePolicy: offlinePolicy("offline_policy").notNull().default("pre"),
     /** Sobrescreve o formulário do módulo para este item; null = usa o do módulo. */
     formSchema: jsonb("form_schema").$type<FormSchema>(),
     extra: jsonb("extra").$type<Record<string, unknown>>().notNull().default({}),

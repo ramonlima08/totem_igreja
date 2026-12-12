@@ -74,7 +74,13 @@ drizzle/                # migrations SQL versionadas
 ## Convenções
 
 - **IDs**: `uuid` gerado com `uuidv7()` (Postgres 18). Envios do totem trazem o
-  id gerado no próprio aparelho (idempotência da fila offline).
+  id gerado no próprio aparelho (idempotência da fila offline). O totem não lê
+  inscrições (RLS), então não dá para usar `ON CONFLICT DO NOTHING`: o servidor
+  insere e trata chave duplicada (`23505`) como "já recebido".
+- **Inscrição com vagas limitadas**: só online. Sem internet, o totem mostra aviso
+  de instabilidade e não abre o formulário. Itens sem limite aceitam a fila offline.
+  O banco recusa com SQLSTATE `TI001` (vagas esgotadas) e `TI002` (inscrições
+  encerradas); a aplicação traduz esses códigos em mensagens.
 - **Colunas**: `snake_case` no banco, `camelCase` no TypeScript; toda tabela de
   igreja tem `tenant_id`, `created_at`, `updated_at`.
 - **Migrations**: `npm run db:generate` a partir do schema; triggers, functions e
