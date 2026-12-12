@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "drizzle-kit migrate && tsx scripts/seed-advec-niteroi.ts --primeira-vez && next build",
+    "vercel-build": "drizzle-kit migrate && tsx scripts/seed-advec-niteroi.ts --completar && next build",
     "start": "next start",
     "start:tablet": "next start -H 0.0.0.0 -p 3000",
     "lint": "eslint",

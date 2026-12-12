@@ -220,13 +220,15 @@ No **Fully Kiosk Browser**, use essa URL como *Start URL* e ative o modo quiosqu
 
    ```bash
    drizzle-kit migrate                                 # aplica só as migrations pendentes
-   tsx scripts/seed-advec-niteroi.ts --primeira-vez    # cria planos, admin e a igreja, se não existirem
+   tsx scripts/seed-advec-niteroi.ts --completar       # cria o que falta, sem apagar nada
    next build
    ```
 
-   O modo `--primeira-vez` é seguro a cada deploy: se a igreja já existe, não mexe em nada
-   (conteúdo, inscrições e senha ficam como estão). Migrations e seed usam
-   `DATABASE_URL_UNPOOLED` (conexão direta) quando existir.
+   O modo `--completar` é seguro a cada deploy: cria planos, admin e igreja se não existirem e
+   preenche **só os módulos que ainda estão vazios** no banco. Ou seja, um módulo novo no arquivo
+   de dados (ex.: Grupos de Vida Vitoriosa) aparece no próximo deploy, e o que já existe —
+   conteúdo, inscrições e senha — fica como está. Migrations e seed usam `DATABASE_URL_UNPOOLED`
+   (conexão direta) quando existir.
 
 4. Abra `https://<seu-dominio>/totem/advec-niteroi`.
 5. **Troque a senha:** entre em `/login` com o admin do seed e vá em **Alterar senha**.
@@ -251,7 +253,7 @@ inscrições da igreja (a senha é mantida).
 |---|---|
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` | Build de produção |
-| `npm run vercel-build` | Build na Vercel: migrations + seed de primeira vez + build |
+| `npm run vercel-build` | Build na Vercel: migrations + seed `--completar` + build |
 | `npm start` | Servidor de produção |
 | `npm run start:tablet` | Servidor de produção acessível na rede local (porta 3000) |
 | `npm run lint` | ESLint |

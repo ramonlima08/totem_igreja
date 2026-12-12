@@ -6,7 +6,7 @@
 // │  ilustrativo para a demonstração e deve ser ajustado com os dados reais.       │
 // │  Módulo sem conteúdo (lista vazia) fica fora do menu do totem.                │
 // └──────────────────────────────────────────────────────────────────────────────┘
-import { nextWeekday, type ChurchContent, type LeaderSeed, type PixSeed, type ServiceSeed } from "../lib/seed-content";
+import { nextWeekday, type ChurchContent, type LeaderSeed, type LifeGroupSeed, type PixSeed, type ServiceSeed } from "../lib/seed-content";
 
 const NITEROI = {
   /** Ex.: "Rua X, 123 — Icaraí, Niterói/RJ". Vazio: o módulo "Fale conosco" fica oculto. */
@@ -40,6 +40,23 @@ const NITEROI = {
 
   /** Instagram próprio da igreja local, se houver (ex.: "https://www.instagram.com/advecniteroi"). */
   instagramLocal: "",
+
+  /**
+   * Grupos de Vida Vitoriosa — ILUSTRATIVOS: troque pelos grupos reais (nome, bairro, dia, horário,
+   * público e anfitrião). host é opcional (ex.: "Casa da Ir. Maria"). weekday: 0 = domingo … 6 = sábado.
+   */
+  gruposDeVida: [
+    { name: "GVV Icaraí", neighborhood: "Icaraí", weekday: 2, start: "20:00", audience: "Famílias" },
+    { name: "GVV Santa Rosa", neighborhood: "Santa Rosa", weekday: 3, start: "20:00", audience: "Casais" },
+    { name: "GVV Centro", neighborhood: "Centro", weekday: 4, start: "19:30", audience: "Famílias" },
+    { name: "GVV Fonseca", neighborhood: "Fonseca", weekday: 2, start: "19:30", audience: "Famílias" },
+    { name: "GVV Connect Ingá", neighborhood: "Ingá", weekday: 5, start: "19:30", audience: "Jovens" },
+    { name: "GVV Vitoriosas São Francisco", neighborhood: "São Francisco", weekday: 3, start: "15:00", audience: "Mulheres" },
+    { name: "GVV Homens Vencedores Barreto", neighborhood: "Barreto", weekday: 4, start: "20:00", audience: "Homens" },
+    { name: "GVV Pendotiba", neighborhood: "Pendotiba", weekday: 2, start: "20:00", audience: "Famílias" },
+    { name: "GVV Interligados Piratininga", neighborhood: "Piratininga", weekday: 6, start: "17:00", audience: "Adolescentes" },
+    { name: "GVV Itaipu", neighborhood: "Itaipu", weekday: 4, start: "19:30", audience: "Casais" },
+  ] as LifeGroupSeed[],
 };
 
 const contactData = Object.fromEntries(
@@ -47,6 +64,9 @@ const contactData = Object.fromEntries(
 );
 
 export const ADVEC_NITEROI: ChurchContent = {
+  moduleTitles: {
+    "grupos-de-vida": { title: "Grupos de Vida Vitoriosa", subtitle: "Encontre um perto de você" },
+  },
   about: [
     {
       kind: "text", title: "Quem somos",
@@ -147,7 +167,7 @@ export const ADVEC_NITEROI: ChurchContent = {
       sessions: [{ weekday: 6, start: "09:00", room: "Sala de música" }],
     },
   ],
-  lifeGroups: { city: "Niterói", groups: [] },
+  lifeGroups: { city: "Niterói", groups: NITEROI.gruposDeVida },
   testimonies: [],
   // [site] redes oficiais em advec.org/quem-somos
   social: [

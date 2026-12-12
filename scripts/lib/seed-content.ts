@@ -55,6 +55,8 @@ export type PixSeed = {
 };
 
 export type ChurchContent = {
+  /** Título/subtítulo próprios da igreja para módulos do menu padrão (chave = slug do módulo). */
+  moduleTitles?: Partial<Record<string, { title?: string; subtitle?: string }>>;
   about: SectionSeed[];
   contact: SectionSeed[];
   leaders: LeaderSeed[];
@@ -84,57 +86,111 @@ export function nextWeekday(weekday: number, hour: number, minute = 0, weeksAhea
   return daysFromNow(days, hour, minute);
 }
 
-export async function seedChurchContent(db: SeedDb, tenantId: string, content: ChurchContent) {
+/**
+ * Grava o conteúdo do totem.
+ * - "replace": apaga e recria tudo (conteúdo e envios) a partir dos dados.
+ * - "fill-missing": não apaga nada; só preenche os módulos que ainda estão vazios no banco.
+ */
+export async function seedChurchContent(
+  db: SeedDb,
+  tenantId: string,
+  content: ChurchContent,
+  { mode = "replace" }: { mode?: "replace" | "fill-missing" } = {},
+) {
   await db.withPlatform(async (tx) => {
-    await clearContent(tx, tenantId);
-    await syncModules(tx, tenantId, content);
+    if (mode === "replace") await clearContent(tx, tenantId);
     const moduleId = await moduleIds(tx, tenantId);
+    const filled: string[] = [];
 
-    await insertSections(tx, tenantId, moduleId("nossa-igreja"), content.about);
-    await insertSections(tx, tenantId, moduleId("fale-conosco"), content.contact);
-    if (content.leaders.length) {
-      await tx.insert(people).values(
-        content.leaders.map((leader, index) => ({ tenantId, tenantModuleId: moduleId("lideranca"), ...leader, position: (index + 1) * 10 })),
-      );
+    for (const seeder of moduleSeeders(content)) {
+      const id = moduleId(seeder.slug);
+      if (!seeder.hasData) continue;
+      if (mode === "fill-missing" && !(await seeder.isEmpty(tx, id))) continue;
+      await seeder.insert(tx, tenantId, id);
+      filled.push(seeder.slug);
     }
-    if (content.services.length) {
-      await tx.insert(schedules).values(
-        content.services.map((service, index) => ({
-          tenantId, tenantModuleId: moduleId("cultos"), title: service.title, weekday: service.weekday,
-          startTime: service.start, endTime: service.end ?? null, description: service.description ?? null,
-          location: service.location ?? null, position: (index + 1) * 10,
-        })),
-      );
-    }
-    await insertItems(tx, tenantId, moduleId("eventos"), content.events);
-    await insertItems(tx, tenantId, moduleId("batismo"), content.baptism);
-    await insertItems(tx, tenantId, moduleId("ministerios"), content.ministries);
-    await insertItems(tx, tenantId, moduleId("escola-da-palavra"), content.courses);
-    await insertLifeGroups(tx, tenantId, moduleId("grupos-de-vida"), content.lifeGroups);
-    if (content.testimonies.length) {
-      await tx.insert(testimonies).values(
-        content.testimonies.map((story, index) => ({
-          tenantId, tenantModuleId: moduleId("testemunhos"), title: story.title, personName: story.person, body: story.body,
-          kind: "text" as const, status: "published" as const, consentSignedAt: new Date(), position: (index + 1) * 10,
-        })),
-      );
-    }
-    if (content.social.length) {
-      await tx.insert(qrLinks).values(
-        content.social.map((link, index) => ({
-          tenantId, tenantModuleId: moduleId("redes-sociais"), kind: link.kind, label: link.label, value: link.url, position: (index + 1) * 10,
-        })),
-      );
-    }
-    if (content.pix.length) {
-      await tx.insert(pixKeys).values(
-        content.pix.map((pix, index) => ({
-          tenantId, tenantModuleId: moduleId("dizimos-e-ofertas"), label: pix.label, keyType: pix.keyType, keyValue: pix.key,
-          receiverName: pix.receiverName, receiverCity: pix.receiverCity, description: pix.description ?? null, position: (index + 1) * 10,
-        })),
-      );
+
+    await syncModules(tx, tenantId, content, moduleId);
+    if (mode === "fill-missing") {
+      console.log(filled.length ? `Módulos preenchidos: ${filled.join(", ")}` : "Nenhum módulo vazio para preencher.");
     }
   });
+}
+
+type ModuleSeeder = {
+  slug: string;
+  hasData: boolean;
+  isEmpty: (tx: Transaction, moduleId: string) => Promise<boolean>;
+  insert: (tx: Transaction, tenantId: string, moduleId: string) => Promise<void>;
+};
+
+/** Um "semeador" por módulo de conteúdo: sabe se há dados, se o módulo está vazio e como inserir. */
+function moduleSeeders(content: ChurchContent): ModuleSeeder[] {
+  const emptyIn =
+    (table: typeof pageSections | typeof people | typeof schedules | typeof items | typeof lifeGroups | typeof testimonies | typeof qrLinks | typeof pixKeys) =>
+    async (tx: Transaction, moduleId: string) =>
+      (await tx.select({ id: table.id }).from(table).where(eq(table.tenantModuleId, moduleId)).limit(1)).length === 0;
+
+  return [
+    { slug: "nossa-igreja", hasData: content.about.length > 0, isEmpty: emptyIn(pageSections), insert: (tx, t, m) => insertSections(tx, t, m, content.about) },
+    { slug: "fale-conosco", hasData: content.contact.length > 0, isEmpty: emptyIn(pageSections), insert: (tx, t, m) => insertSections(tx, t, m, content.contact) },
+    {
+      slug: "lideranca", hasData: content.leaders.length > 0, isEmpty: emptyIn(people),
+      insert: async (tx, tenantId, tenantModuleId) => {
+        await tx.insert(people).values(content.leaders.map((leader, index) => ({ tenantId, tenantModuleId, ...leader, position: (index + 1) * 10 })));
+      },
+    },
+    {
+      slug: "cultos", hasData: content.services.length > 0, isEmpty: emptyIn(schedules),
+      insert: async (tx, tenantId, tenantModuleId) => {
+        await tx.insert(schedules).values(
+          content.services.map((service, index) => ({
+            tenantId, tenantModuleId, title: service.title, weekday: service.weekday,
+            startTime: service.start, endTime: service.end ?? null, description: service.description ?? null,
+            location: service.location ?? null, position: (index + 1) * 10,
+          })),
+        );
+      },
+    },
+    { slug: "eventos", hasData: content.events.length > 0, isEmpty: emptyIn(items), insert: (tx, t, m) => insertItems(tx, t, m, content.events) },
+    { slug: "batismo", hasData: content.baptism.length > 0, isEmpty: emptyIn(items), insert: (tx, t, m) => insertItems(tx, t, m, content.baptism) },
+    { slug: "ministerios", hasData: content.ministries.length > 0, isEmpty: emptyIn(items), insert: (tx, t, m) => insertItems(tx, t, m, content.ministries) },
+    { slug: "escola-da-palavra", hasData: content.courses.length > 0, isEmpty: emptyIn(items), insert: (tx, t, m) => insertItems(tx, t, m, content.courses) },
+    {
+      slug: "grupos-de-vida", hasData: content.lifeGroups.groups.length > 0, isEmpty: emptyIn(lifeGroups),
+      insert: (tx, t, m) => insertLifeGroups(tx, t, m, content.lifeGroups),
+    },
+    {
+      slug: "testemunhos", hasData: content.testimonies.length > 0, isEmpty: emptyIn(testimonies),
+      insert: async (tx, tenantId, tenantModuleId) => {
+        await tx.insert(testimonies).values(
+          content.testimonies.map((story, index) => ({
+            tenantId, tenantModuleId, title: story.title, personName: story.person, body: story.body,
+            kind: "text" as const, status: "published" as const, consentSignedAt: new Date(), position: (index + 1) * 10,
+          })),
+        );
+      },
+    },
+    {
+      slug: "redes-sociais", hasData: content.social.length > 0, isEmpty: emptyIn(qrLinks),
+      insert: async (tx, tenantId, tenantModuleId) => {
+        await tx.insert(qrLinks).values(
+          content.social.map((link, index) => ({ tenantId, tenantModuleId, kind: link.kind, label: link.label, value: link.url, position: (index + 1) * 10 })),
+        );
+      },
+    },
+    {
+      slug: "dizimos-e-ofertas", hasData: content.pix.length > 0, isEmpty: emptyIn(pixKeys),
+      insert: async (tx, tenantId, tenantModuleId) => {
+        await tx.insert(pixKeys).values(
+          content.pix.map((pix, index) => ({
+            tenantId, tenantModuleId, label: pix.label, keyType: pix.keyType, keyValue: pix.key,
+            receiverName: pix.receiverName, receiverCity: pix.receiverCity, description: pix.description ?? null, position: (index + 1) * 10,
+          })),
+        );
+      },
+    },
+  ];
 }
 
 async function clearContent(tx: Transaction, tenantId: string) {
@@ -144,26 +200,24 @@ async function clearContent(tx: Transaction, tenantId: string) {
   }
 }
 
-/** Configuração padrão de cada módulo e menu só com o que tem conteúdo (formulários ficam sempre). */
-async function syncModules(tx: Transaction, tenantId: string, content: ChurchContent) {
-  const hasContent: Record<string, boolean> = {
-    "nossa-igreja": content.about.length > 0,
-    lideranca: content.leaders.length > 0,
-    cultos: content.services.length > 0,
-    eventos: content.events.length > 0,
-    "grupos-de-vida": content.lifeGroups.groups.length > 0,
-    ministerios: content.ministries.length > 0,
-    batismo: content.baptism.length > 0,
-    "escola-da-palavra": content.courses.length > 0,
-    "dizimos-e-ofertas": content.pix.length > 0,
-    testemunhos: content.testimonies.length > 0,
-    "fale-conosco": content.contact.length > 0,
-    "redes-sociais": content.social.length > 0,
-  };
+/**
+ * Configuração padrão de cada módulo, títulos próprios da igreja e menu só com o que tem
+ * conteúdo no banco (formulários ficam sempre).
+ */
+async function syncModules(tx: Transaction, tenantId: string, content: ChurchContent, moduleId: (slug: string) => string) {
+  const seeders = new Map(moduleSeeders(content).map((seeder) => [seeder.slug, seeder]));
   for (const defaultModule of DEFAULT_MODULES) {
+    const seeder = seeders.get(defaultModule.slug);
+    const enabled = seeder ? !(await seeder.isEmpty(tx, moduleId(defaultModule.slug))) : true;
+    const titles = content.moduleTitles?.[defaultModule.slug];
     await tx
       .update(tenantModules)
-      .set({ config: defaultModule.config ?? {}, enabled: hasContent[defaultModule.slug] ?? true })
+      .set({
+        config: defaultModule.config ?? {},
+        enabled,
+        ...(titles?.title ? { title: titles.title } : {}),
+        ...(titles?.subtitle ? { subtitle: titles.subtitle } : {}),
+      })
       .where(and(eq(tenantModules.tenantId, tenantId), eq(tenantModules.slug, defaultModule.slug)));
   }
 }
@@ -215,10 +269,14 @@ async function insertItems(tx: Transaction, tenantId: string, tenantModuleId: st
 async function insertLifeGroups(tx: Transaction, tenantId: string, tenantModuleId: string, { city, groups }: ChurchContent["lifeGroups"]) {
   if (!groups.length) return;
   const names = [...new Set(groups.map((group) => group.neighborhood))];
-  const rows = await tx
+  await tx
     .insert(neighborhoods)
     .values(names.map((name) => ({ tenantId, name, city })))
-    .returning({ id: neighborhoods.id, name: neighborhoods.name });
+    .onConflictDoNothing({ target: [neighborhoods.tenantId, neighborhoods.city, neighborhoods.name] });
+  const rows = await tx
+    .select({ id: neighborhoods.id, name: neighborhoods.name })
+    .from(neighborhoods)
+    .where(and(eq(neighborhoods.tenantId, tenantId), eq(neighborhoods.city, city)));
   const hood = new Map(rows.map((row) => [row.name, row.id]));
   await tx.insert(lifeGroups).values(
     groups.map((group, index) => ({
