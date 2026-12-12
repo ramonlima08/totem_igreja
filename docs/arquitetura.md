@@ -130,3 +130,17 @@ drizzle/                # migrations SQL versionadas
 - O tema de cada igreja (tenant) sobrescreve os tokens via `tenants.branding`.
 - Totem: animar só `transform`/`opacity`, evitar blur e sombras pesadas, alvos
   de toque grandes (mín. 64px), textos legíveis a distância.
+
+## Totem (`/totem/[slug]`)
+
+- `modules/kiosk` monta o **snapshot**: um objeto serializável com todo o conteúdo publicado da igreja
+  (módulos, itens, QR Codes e payload Pix já renderizados no servidor). É o futuro manifesto offline.
+- A página do totem carrega o snapshot dentro de `<Suspense>` e entrega a um único client component
+  (`KioskApp`). A navegação (descanso → início → módulo → detalhe → formulário) acontece toda no aparelho;
+  sem toque por 60 s (120 s em formulário) volta para o descanso.
+- Envio de formulário: server action `submitKioskForm(slug, payload)`. A igreja vem do endereço, nunca do
+  aparelho; o id da submissão nasce no aparelho (uuid v4) e reenvio vira "já recebido".
+- Itens com vagas limitadas e aparelho offline: aviso de **instabilidade momentânea**, sem campos.
+- Animações só com `transform`/`opacity` (tokens `--animate-*` em `globals.css`); alvos de toque ≥ 64 px.
+- Demonstração: `npm run db:seed:demo` (conteúdo fictício da Igreja One) e `npm run start:tablet`
+  (servidor na rede local). Chaves Pix e links do seed são de exemplo (`example.com`).

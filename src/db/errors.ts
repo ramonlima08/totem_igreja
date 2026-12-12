@@ -14,3 +14,8 @@ export function isUniqueViolation(error: unknown, constraint?: string): boolean 
   const pg = pgError(error);
   return pg?.code === PG_UNIQUE_VIOLATION && (!constraint || pg.constraint === constraint);
 }
+
+/** Código SQLSTATE do erro (ex.: "23505", ou "TI001" dos nossos triggers). */
+export function pgErrorCode(error: unknown): string | undefined {
+  return pgError(error)?.code;
+}

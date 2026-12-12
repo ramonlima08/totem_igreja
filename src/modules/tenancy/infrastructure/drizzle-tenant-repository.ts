@@ -101,6 +101,7 @@ export class DrizzleTenantRepository implements TenantRepository {
             icon: module.icon,
             position: (index + 1) * MODULE_POSITION_STEP,
             formSchema: module.formSchema ?? null,
+            config: module.config ?? {},
           })),
         );
 
