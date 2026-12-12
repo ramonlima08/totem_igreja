@@ -58,15 +58,18 @@ src/
       domain/           # entidades, value objects, interfaces (portas)
       application/      # casos de uso (ex.: create-tenant.ts)
       infrastructure/   # repositórios Drizzle, adaptadores
-      index.ts          # composition root: monta casos de uso com dependências
+      compose.ts        # composeTenancy(run): liga casos de uso às implementações
+      index.ts          # composition root do app (server-only), usa compose.ts
     content/ submissions/ notifications/ devices/ ...
   shared/
     kernel/             # Result, erros de domínio, ids, tipos base
     ui/                 # design system (componentes de apresentação)
   db/
     schema/             # tabelas Drizzle (um arquivo por grupo)
-    index.ts            # cliente (server-only)
-    tenant.ts           # withTenant(): transação com app.tenant_id
+    client.ts           # createDb(pool) — sem server-only (scripts usam)
+    context.ts          # createDbContext(db): withDbContext/withTenant/withPlatform
+    index.ts            # singleton do app (server-only)
+    tenant.ts           # contexto ligado ao singleton (server-only)
   lib/                  # integrações transversais (auth, env)
 drizzle/                # migrations SQL versionadas
 ```
@@ -93,6 +96,14 @@ drizzle/                # migrations SQL versionadas
   mascarados e heartbeat ignorado. `audit_log` não aceita UPDATE/DELETE (exceto
   retenção com `SET LOCAL app.audit_purge = 'on'`). Para tabela nova sensível,
   criar o trigger com as colunas da chave como argumentos.
+- **Sessão e autorização**: `src/lib/session.ts` é a camada de acesso à sessão
+  (`requireUser`, `requireSuperAdmin`). O `src/proxy.ts` só faz a checagem
+  otimista do cookie; toda página, server action e caso de uso confere de novo.
+  Casos de uso recebem um `Actor` vindo da sessão, nunca do formulário.
+- **Cache Components**: leitura de sessão/banco fica em componente dentro de
+  `<Suspense>`; o resto da página vira shell estático.
+- **Seed**: `npm run db:seed` (só desenvolvimento) cria planos, o super admin
+  `admin@teste.com` e a Igreja One usando os mesmos casos de uso do app.
 - **Inscrição com vagas limitadas**: só online. Sem internet, o totem mostra aviso
   de instabilidade e não abre o formulário. Itens sem limite aceitam a fila offline.
   O banco recusa com SQLSTATE `TI001` (vagas esgotadas) e `TI002` (inscrições

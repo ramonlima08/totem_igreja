@@ -1,9 +1,8 @@
 import "server-only";
 
-import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
-import * as schema from "./schema";
+import { createDb } from "./client";
 
 // Em desenvolvimento o hot reload recria os módulos; guardar o pool no
 // globalThis evita abrir um pool novo de conexões a cada recarga.
@@ -20,5 +19,5 @@ if (process.env.NODE_ENV !== "production") {
   globalForDb.pgPool = pool;
 }
 
-export const db = drizzle(pool, { schema });
+export const db = createDb(pool);
 export { pool };
