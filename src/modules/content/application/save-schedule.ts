@@ -4,6 +4,7 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 
 import { ContentErrors } from "../domain/errors";
 import type { ModulePermissions, ScheduleRepository } from "../domain/ports";
+import { scopeOf } from "../domain/scope";
 import { validateSchedule, type ScheduleInput } from "../domain/schedule";
 import { mayEditModule } from "./content-guard";
 
@@ -14,15 +15,15 @@ export function makeSaveSchedule({ schedules, permissions }: { schedules: Schedu
     id: string | null,
     input: ScheduleInput,
   ): Promise<Result<string, DomainError>> {
-    const scheduleModule = await schedules.findModule(access.tenant.id, access.userId);
+    const scheduleModule = await schedules.findModule(scopeOf(access));
     if (!scheduleModule) return err(ContentErrors.noScheduleModule());
     if (!(await mayEditModule(permissions, access, scheduleModule.id))) return err(ContentErrors.forbidden());
 
     const valid = validateSchedule(input);
     if (!valid.ok) return valid;
 
-    if (!id) return ok(await schedules.create(access.tenant.id, access.userId, scheduleModule.id, valid.value));
-    const updated = await schedules.update(access.tenant.id, access.userId, scheduleModule.id, id, valid.value);
+    if (!id) return ok(await schedules.create(scopeOf(access), scheduleModule.id, valid.value));
+    const updated = await schedules.update(scopeOf(access), scheduleModule.id, id, valid.value);
     return updated ? ok(id) : err(ContentErrors.scheduleNotFound());
   };
 }

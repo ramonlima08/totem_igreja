@@ -14,7 +14,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
     .sort((a, b) => b.length - a.length)[0];
 
   return (
-    <nav className="flex gap-1 lg:flex-col">
+    <nav className="flex flex-wrap gap-1 lg:flex-col">
       {items.map((item) => {
         const active = item.href === activeHref;
         return (

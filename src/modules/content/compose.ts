@@ -1,11 +1,15 @@
 import type { RunInContext } from "@/db/context";
 
 import { makeDeleteSchedule } from "./application/delete-schedule";
+import { makeGetItem } from "./application/get-item";
+import { makeListItemModules, makeListItems } from "./application/list-items";
 import { makeListMenu } from "./application/list-menu";
 import { makeListSchedules } from "./application/list-schedules";
 import { makeMoveMenuModule } from "./application/move-menu-module";
+import { makeDeleteItem, makeSaveItem, makeSetItemStatus } from "./application/save-item";
 import { makeSaveSchedule } from "./application/save-schedule";
 import { makeUpdateMenuModule } from "./application/update-menu-module";
+import { DrizzleItemRepository } from "./infrastructure/drizzle-item-repository";
 import { DrizzleMenuRepository } from "./infrastructure/drizzle-menu-repository";
 import { DrizzleModulePermissions } from "./infrastructure/drizzle-module-permissions";
 import { DrizzleScheduleRepository } from "./infrastructure/drizzle-schedule-repository";
@@ -14,6 +18,7 @@ import { DrizzleScheduleRepository } from "./infrastructure/drizzle-schedule-rep
 export function composeContent(run: RunInContext) {
   const menu = new DrizzleMenuRepository(run);
   const schedules = new DrizzleScheduleRepository(run);
+  const items = new DrizzleItemRepository(run);
   const permissions = new DrizzleModulePermissions(run);
 
   return {
@@ -23,5 +28,11 @@ export function composeContent(run: RunInContext) {
     listSchedules: makeListSchedules({ schedules, permissions }),
     saveSchedule: makeSaveSchedule({ schedules, permissions }),
     deleteSchedule: makeDeleteSchedule({ schedules, permissions }),
+    listItemModules: makeListItemModules({ items }),
+    listItems: makeListItems({ items, permissions }),
+    getItem: makeGetItem({ items, permissions }),
+    saveItem: makeSaveItem({ items, permissions }),
+    setItemStatus: makeSetItemStatus({ items, permissions }),
+    deleteItem: makeDeleteItem({ items, permissions }),
   };
 }

@@ -14,4 +14,11 @@ export const ContentErrors = {
   tooLong: (field: string, max: number) => domainError("too_long", `Use no máximo ${max} caracteres.`, field),
   noScheduleModule: () => domainError("no_schedule_module", "Esta igreja não tem um módulo de cultos."),
   scheduleNotFound: () => domainError("schedule_not_found", "Culto não encontrado."),
+  contentModuleNotFound: () => domainError("content_module_not_found", "Módulo não encontrado."),
+  itemNotFound: () => domainError("item_not_found", "Item não encontrado."),
+  itemHasEnrollments: () =>
+    domainError(
+      "item_has_enrollments",
+      "Este item já tem inscrições e não pode ser excluído. Arquive para tirá-lo do totem e manter as inscrições.",
+    ),
 };

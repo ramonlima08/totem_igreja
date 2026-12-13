@@ -305,7 +305,9 @@ inscrições da igreja (a senha é mantida).
 - [x] Troca de senha no painel
 - [x] Painel da igreja: acesso por equipe e menu do totem (mostrar, ocultar, renomear, ordenar)
 - [x] Cultos e horários no painel
-- [ ] Conteúdo no painel (eventos, grupos, líderes, páginas, Pix…)
+- [x] Eventos, batismo, ministérios e cursos no painel (turmas, vagas, prazo, cor, descanso)
+- [ ] Conteúdo no painel (grupos de vida, líderes, páginas, Pix…)
+- [ ] Caixa de entrada (inscrições, visitantes, pedidos de oração)
 - [ ] Caixa de entrada no painel
 - [ ] Envio de WhatsApp aos líderes (Evolution API)
 - [ ] Pareamento de totens e modo offline completo (Service Worker + fila)

@@ -5,6 +5,7 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 import { ContentErrors } from "../domain/errors";
 import { MENU_SUBTITLE_MAX, MENU_TITLE_MAX, type MenuModulePatch } from "../domain/menu";
 import type { MenuRepository } from "../domain/ports";
+import { scopeOf } from "../domain/scope";
 
 /** Renomeia, descreve, mostra ou esconde um módulo do menu do totem. */
 export function makeUpdateMenuModule({ menu }: { menu: MenuRepository }) {
@@ -26,7 +27,7 @@ export function makeUpdateMenuModule({ menu }: { menu: MenuRepository }) {
       if (clean.subtitle && clean.subtitle.length > MENU_SUBTITLE_MAX) return err(ContentErrors.subtitleTooLong());
     }
 
-    const updated = await menu.update(access.tenant.id, access.userId, moduleId, clean);
+    const updated = await menu.update(scopeOf(access), moduleId, clean);
     return updated ? ok(undefined) : err(ContentErrors.moduleNotFound());
   };
 }

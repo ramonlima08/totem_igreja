@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { UserMenu, UserMenuSkeleton } from "@/app/_components/user-menu";
 import { requireChurchAccess } from "@/lib/church-access";
+import { content } from "@/modules/content";
 import { CHURCH_ROLE_LABEL } from "@/shared/kernel/church-access";
 import { NavLinks } from "@/shared/ui/nav-links";
 import { PanelShell } from "@/shared/ui/panel-shell";
@@ -30,6 +31,7 @@ async function ChurchNav({ params }: Pick<LayoutProps<"/admin/igrejas/[slug]">, 
   const { slug } = await params;
   const access = await requireChurchAccess(slug);
   const base = `/admin/igrejas/${access.tenant.slug}`;
+  const itemModules = await content.listItemModules(access);
 
   return (
     <div className="space-y-4">
@@ -42,6 +44,7 @@ async function ChurchNav({ params }: Pick<LayoutProps<"/admin/igrejas/[slug]">, 
           { href: base, label: "Visão geral" },
           { href: `${base}/menu`, label: "Menu do totem" },
           { href: `${base}/cultos`, label: "Cultos e horários" },
+          ...itemModules.map((module) => ({ href: `${base}/conteudo/${module.slug}`, label: module.title })),
         ]}
       />
       <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 text-xs font-semibold lg:flex-col">

@@ -1,3 +1,4 @@
+import type { EventTheme } from "@/shared/kernel/event-themes";
 import type { FormSchema, ModuleTypeKey } from "@/shared/kernel/module-types";
 
 import type { SubmissionKind } from "./submission";
@@ -14,7 +15,7 @@ export type KioskSnapshot = {
   modules: KioskModule[];
 };
 
-export type EventTheme = "ocean" | "sunset" | "gold" | "forest" | "rose";
+export type { EventTheme } from "@/shared/kernel/event-themes";
 
 export type ModuleBase<T extends ModuleTypeKey> = {
   id: string;

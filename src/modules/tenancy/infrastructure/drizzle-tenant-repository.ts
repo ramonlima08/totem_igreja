@@ -56,7 +56,7 @@ export class DrizzleTenantRepository implements TenantRepository {
     if (actor.isSuperAdmin) {
       const [tenant] = await this.run({ platform: true, userId: actor.userId }, (tx) =>
         tx
-          .select({ id: tenants.id, slug: tenants.slug, name: tenants.name })
+          .select({ id: tenants.id, slug: tenants.slug, name: tenants.name, timezone: tenants.timezone })
           .from(tenants)
           .where(and(eq(tenants.slug, slug), eq(tenants.status, "active")))
           .limit(1),
@@ -67,7 +67,7 @@ export class DrizzleTenantRepository implements TenantRepository {
     // Sem modo plataforma: a RLS só devolve vínculos do próprio usuário.
     const [row] = await this.run({ userId: actor.userId }, (tx) =>
       tx
-        .select({ id: tenants.id, slug: tenants.slug, name: tenants.name, role: tenantMembers.role })
+        .select({ id: tenants.id, slug: tenants.slug, name: tenants.name, timezone: tenants.timezone, role: tenantMembers.role })
         .from(tenantMembers)
         .innerJoin(tenants, eq(tenants.id, tenantMembers.tenantId))
         .where(and(eq(tenantMembers.userId, actor.userId), eq(tenants.slug, slug), eq(tenants.status, "active")))

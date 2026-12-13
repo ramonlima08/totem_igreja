@@ -166,5 +166,13 @@ drizzle/                # migrations SQL versionadas
   `ModulePermissions`, checada em `mayEditModule`). Validação de regras (ex.: término depois do
   início) fica no domínio (`validateSchedule`); o banco repete as regras críticas em CHECKs.
 - Cultos (`/cultos`): listar por dia, criar, editar, ocultar do totem (`active`) e excluir.
+- Itens com inscrição (`/conteudo/[modulo]`, um link no menu por módulo `enrollable`: Eventos,
+  Batismo, Ministérios, Escola da Palavra): rascunho → publicado → arquivado, turmas
+  (`item_sessions`, regravadas a cada salvar), vagas, prazo, tema e destaque no descanso.
+  Item com inscrições não é excluído (FK de `submissions`): o caminho é arquivar.
+- **Datas no painel** são a hora local da igreja (`tenants.timezone`): o formulário envia
+  `YYYY-MM-DDTHH:MM` e o domínio converte com `shared/kernel/zoned-time.ts`.
+- **ContentScope** (`tenantId`, `userId`, `platform`) é o contexto de banco dos repositórios do
+  painel; o super admin roda com `platform` ligado (sem isso a RLS bloquearia no Neon).
 - Rotas: área geral em `(admin)/admin/(geral)` (lista de igrejas, alterar senha); cada igreja tem
   layout próprio com navegação em `admin/igrejas/[slug]`.

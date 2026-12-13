@@ -3,7 +3,7 @@ export type ChurchRole = "platform" | "owner" | "admin" | "editor";
 
 /** Igreja aberta no painel e o papel de quem está usando. Vem da sessão, nunca do formulário. */
 export type ChurchAccess = {
-  tenant: { id: string; slug: string; name: string };
+  tenant: { id: string; slug: string; name: string; timezone: string };
   userId: string;
   role: ChurchRole;
 };

@@ -16,12 +16,12 @@ import {
   tenants,
   testimonies,
 } from "@/db/schema";
+import { isEventTheme } from "@/shared/kernel/event-themes";
 
 import type { KioskReader, KioskTenant, RawModule, RawSnapshot, SubmissionTarget } from "../domain/ports";
-import type { EventTheme, KioskItem } from "../domain/snapshot";
+import type { KioskItem } from "../domain/snapshot";
 import type { SubmissionKind } from "../domain/submission";
 
-const THEMES: readonly EventTheme[] = ["ocean", "sunset", "gold", "forest", "rose"];
 
 /** "19:30:00" → "19:30" */
 const hhmm = (time: string | null) => (time ? time.slice(0, 5) : null);
@@ -211,7 +211,6 @@ export class DrizzleKioskReader implements KioskReader {
         description: row.description,
       })),
       items: byModule(itemRows, (row): KioskItem => {
-        const theme = row.extra.theme as EventTheme;
         return {
           id: row.id,
           title: row.title,
@@ -225,7 +224,7 @@ export class DrizzleKioskReader implements KioskReader {
           limitedSpots: row.capacity !== null,
           formSchema: row.formSchema,
           showInStandby: row.showInStandby,
-          theme: THEMES.includes(theme) ? theme : "ocean",
+          theme: isEventTheme(row.extra.theme) ? row.extra.theme : "ocean",
           sessions: (sessionsByItem.get(row.id) ?? []).map((session) => ({
             weekday: session.weekday,
             startsOn: session.startsOn,
