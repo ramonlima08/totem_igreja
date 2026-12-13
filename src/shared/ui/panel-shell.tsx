@@ -14,7 +14,7 @@ type PanelShellProps = {
 export function PanelShell({ area, nav, user, children }: PanelShellProps) {
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
-      <aside className="flex flex-col gap-6 bg-brand-800 p-4 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:p-6">
+      <aside className="flex flex-col gap-6 bg-brand-800 p-4 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:overscroll-contain lg:p-6 [scrollbar-color:rgb(255_255_255/0.25)_transparent] [scrollbar-width:thin]">
         <div className="flex items-center gap-3">
           <BrandMark size={36} />
           <div className="leading-tight">
