@@ -32,7 +32,11 @@ async function ChurchNav({ params }: Pick<LayoutProps<"/admin/igrejas/[slug]">, 
   const { slug } = await params;
   const access = await requireChurchAccess(slug);
   const base = `/admin/igrejas/${access.tenant.slug}`;
-  const [itemModules, newMessages] = await Promise.all([content.listItemModules(access), inbox.countNewInbox(access)]);
+  const [itemModules, groupsTitle, newMessages] = await Promise.all([
+    content.listItemModules(access),
+    content.lifeGroupsTitle(access),
+    inbox.countNewInbox(access),
+  ]);
 
   return (
     <div className="space-y-4">
@@ -47,6 +51,7 @@ async function ChurchNav({ params }: Pick<LayoutProps<"/admin/igrejas/[slug]">, 
           { href: `${base}/menu`, label: "Menu do totem" },
           { href: `${base}/cultos`, label: "Cultos e horários" },
           ...itemModules.map((module) => ({ href: `${base}/conteudo/${module.slug}`, label: module.title })),
+          ...(groupsTitle ? [{ href: `${base}/grupos`, label: groupsTitle }] : []),
           ...(canManageTeam(access) ? [{ href: `${base}/equipe`, label: "Equipe" }] : []),
         ]}
       />

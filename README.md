@@ -306,7 +306,8 @@ inscrições da igreja (a senha é mantida).
 - [x] Painel da igreja: acesso por equipe e menu do totem (mostrar, ocultar, renomear, ordenar)
 - [x] Cultos e horários no painel
 - [x] Eventos, batismo, ministérios e cursos no painel (turmas, vagas, prazo, cor, descanso)
-- [ ] Conteúdo no painel (grupos de vida, líderes, páginas, Pix…)
+- [x] Grupos de vida no painel (bairro, endereço, dia, horário, público, anfitrião)
+- [ ] Conteúdo no painel (liderança, páginas, Pix e redes sociais)
 - [x] Caixa de entrada: filtros, busca, situação, inscrição, anotações, histórico e planilha CSV
 - [x] Equipe: adicionar administradores e editores (senha provisória) e permissões por módulo
 - [ ] Caixa de entrada no painel

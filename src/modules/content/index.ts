@@ -14,3 +14,5 @@ export type { ScheduleBoard } from "./application/list-schedules";
 export type { ItemDetail, ItemInput, ItemStatus, ItemSummary } from "./domain/item";
 export type { ItemBoard } from "./application/list-items";
 export type { ItemEditor } from "./application/get-item";
+export type { LifeGroup, LifeGroupInput } from "./domain/life-group";
+export type { LifeGroupBoard } from "./application/life-groups";

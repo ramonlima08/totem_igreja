@@ -176,6 +176,10 @@ drizzle/                # migrations SQL versionadas
   para o Excel). Quem vê o quê é a RLS (`app.can_view_inbox`): responsável e administradores veem
   tudo; editor só os módulos com `can_view_inbox`. Reconfirmar inscrição respeita as vagas
   (trigger `TI001` → mensagem de vagas esgotadas).
+- Grupos de vida (`/grupos`, primeiro módulo `directory`; o menu usa o nome do módulo, ex.:
+  "Grupos de Vida Vitoriosa"): criar, editar, ativar/desativar e excluir (com pedidos de
+  "Quero participar", só desativar). O bairro é digitado ou escolhido; o repositório reaproveita
+  o bairro da mesma cidade sem diferenciar maiúsculas, ou cria um novo.
 - **Equipe** (módulo `team`, `/equipe`): responsável, administradores e plataforma gerenciam
   (`canManageTeam`); administradores só são alterados pelo responsável ou pela plataforma
   (`canManageMemberRole`); ninguém altera o próprio acesso. Adicionar por e-mail: conta existente

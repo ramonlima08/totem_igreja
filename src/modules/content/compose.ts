@@ -2,6 +2,13 @@ import type { RunInContext } from "@/db/context";
 
 import { makeDeleteSchedule } from "./application/delete-schedule";
 import { makeGetItem } from "./application/get-item";
+import {
+  makeDeleteLifeGroup,
+  makeLifeGroupsTitle,
+  makeListLifeGroups,
+  makeSaveLifeGroup,
+  makeSetLifeGroupActive,
+} from "./application/life-groups";
 import { makeListItemModules, makeListItems } from "./application/list-items";
 import { makeListMenu } from "./application/list-menu";
 import { makeListSchedules } from "./application/list-schedules";
@@ -10,6 +17,7 @@ import { makeDeleteItem, makeSaveItem, makeSetItemStatus } from "./application/s
 import { makeSaveSchedule } from "./application/save-schedule";
 import { makeUpdateMenuModule } from "./application/update-menu-module";
 import { DrizzleItemRepository } from "./infrastructure/drizzle-item-repository";
+import { DrizzleLifeGroupRepository } from "./infrastructure/drizzle-life-group-repository";
 import { DrizzleMenuRepository } from "./infrastructure/drizzle-menu-repository";
 import { DrizzleModulePermissions } from "./infrastructure/drizzle-module-permissions";
 import { DrizzleScheduleRepository } from "./infrastructure/drizzle-schedule-repository";
@@ -19,6 +27,7 @@ export function composeContent(run: RunInContext) {
   const menu = new DrizzleMenuRepository(run);
   const schedules = new DrizzleScheduleRepository(run);
   const items = new DrizzleItemRepository(run);
+  const groups = new DrizzleLifeGroupRepository(run);
   const permissions = new DrizzleModulePermissions(run);
 
   return {
@@ -34,5 +43,10 @@ export function composeContent(run: RunInContext) {
     saveItem: makeSaveItem({ items, permissions }),
     setItemStatus: makeSetItemStatus({ items, permissions }),
     deleteItem: makeDeleteItem({ items, permissions }),
+    lifeGroupsTitle: makeLifeGroupsTitle({ groups }),
+    listLifeGroups: makeListLifeGroups({ groups, permissions }),
+    saveLifeGroup: makeSaveLifeGroup({ groups, permissions }),
+    setLifeGroupActive: makeSetLifeGroupActive({ groups, permissions }),
+    deleteLifeGroup: makeDeleteLifeGroup({ groups, permissions }),
   };
 }

@@ -1,4 +1,5 @@
 import type { ItemDetail, ItemStatus, ItemSummary, ItemWrite } from "./item";
+import type { DirectoryModule, LifeGroup, LifeGroupOptions, LifeGroupWrite } from "./life-group";
 import type { MenuModule, MenuModulePatch } from "./menu";
 import type { Schedule, ScheduleInput, ScheduleModule } from "./schedule";
 import type { ContentScope } from "./scope";
@@ -43,4 +44,16 @@ export interface ItemRepository {
   setStatus(scope: ContentScope, moduleId: string, id: string, status: ItemStatus): Promise<boolean>;
   /** "has_enrollments" quando há inscrições ligadas ao item (o banco não deixa apagar). */
   remove(scope: ContentScope, moduleId: string, id: string): Promise<"removed" | "not_found" | "has_enrollments">;
+}
+
+export interface LifeGroupRepository {
+  /** Primeiro módulo de grupos (tipo "directory") da igreja. */
+  findModule(scope: ContentScope): Promise<DirectoryModule | null>;
+  /** withInterest: conta os pedidos de "Quero participar" (só quem vê a caixa de entrada). */
+  list(scope: ContentScope, moduleId: string, withInterest: boolean): Promise<LifeGroup[]>;
+  options(scope: ContentScope): Promise<LifeGroupOptions>;
+  create(scope: ContentScope, moduleId: string, input: LifeGroupWrite): Promise<string>;
+  update(scope: ContentScope, moduleId: string, id: string, input: LifeGroupWrite): Promise<boolean>;
+  setActive(scope: ContentScope, moduleId: string, id: string, active: boolean): Promise<boolean>;
+  remove(scope: ContentScope, moduleId: string, id: string): Promise<"removed" | "not_found" | "has_contacts">;
 }
