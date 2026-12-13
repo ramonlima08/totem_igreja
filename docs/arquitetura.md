@@ -170,9 +170,15 @@ drizzle/                # migrations SQL versionadas
   Batismo, Ministérios, Escola da Palavra): rascunho → publicado → arquivado, turmas
   (`item_sessions`, regravadas a cada salvar), vagas, prazo, tema e destaque no descanso.
   Item com inscrições não é excluído (FK de `submissions`): o caminho é arquivar.
+- **Caixa de entrada** (módulo `inbox`, `/caixa-de-entrada`): lista com filtros na URL
+  (`situacao`, `modulo`, `item`, `busca`), detalhe com situação, status da inscrição, anotações e
+  histórico (`submission_events`, só cresce), e exportação CSV (`/exportar`, separador `;` com BOM
+  para o Excel). Quem vê o quê é a RLS (`app.can_view_inbox`): responsável e administradores veem
+  tudo; editor só os módulos com `can_view_inbox`. Reconfirmar inscrição respeita as vagas
+  (trigger `TI001` → mensagem de vagas esgotadas).
 - **Datas no painel** são a hora local da igreja (`tenants.timezone`): o formulário envia
   `YYYY-MM-DDTHH:MM` e o domínio converte com `shared/kernel/zoned-time.ts`.
-- **ContentScope** (`tenantId`, `userId`, `platform`) é o contexto de banco dos repositórios do
+- **ChurchScope** (`shared/kernel/church-scope.ts`: `tenantId`, `userId`, `platform`) é o contexto de banco dos repositórios do
   painel; o super admin roda com `platform` ligado (sem isso a RLS bloquearia no Neon).
 - Rotas: área geral em `(admin)/admin/(geral)` (lista de igrejas, alterar senha); cada igreja tem
   layout próprio com navegação em `admin/igrejas/[slug]`.

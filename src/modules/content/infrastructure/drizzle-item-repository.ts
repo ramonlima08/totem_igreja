@@ -1,6 +1,7 @@
 import { and, asc, count, eq, inArray, max, sql } from "drizzle-orm";
 
 import type { RunInContext, Transaction } from "@/db/context";
+import { PG_FOREIGN_KEY_VIOLATION, pgErrorCode } from "@/db/errors";
 import { itemSessions, items, submissions, tenantModules } from "@/db/schema";
 import { isEventTheme } from "@/shared/kernel/event-themes";
 
@@ -9,20 +10,11 @@ import type { ContentModule, ItemRepository } from "../domain/ports";
 import type { ContentScope } from "../domain/scope";
 
 const POSITION_STEP = 10;
-const FOREIGN_KEY_VIOLATION = "23503";
 
 /** "19:30:00" → "19:30" */
 const hhmm = (time: string | null) => (time ? time.slice(0, 5) : null);
 
 const themeOf = (extra: Record<string, unknown>) => (isEventTheme(extra.theme) ? extra.theme : "ocean");
-
-/** O Postgres recusou por chave estrangeira (o erro vem embrulhado pelo Drizzle). */
-function isForeignKeyViolation(error: unknown): boolean {
-  for (let current = error; current && typeof current === "object"; current = (current as { cause?: unknown }).cause) {
-    if ((current as { code?: unknown }).code === FOREIGN_KEY_VIOLATION) return true;
-  }
-  return false;
-}
 
 const moduleColumns = { id: tenantModules.id, slug: tenantModules.slug, title: tenantModules.title };
 
@@ -202,7 +194,7 @@ export class DrizzleItemRepository implements ItemRepository {
       );
       return rows.length > 0 ? "removed" : "not_found";
     } catch (error) {
-      if (isForeignKeyViolation(error)) return "has_enrollments";
+      if (pgErrorCode(error) === PG_FOREIGN_KEY_VIOLATION) return "has_enrollments";
       throw error;
     }
   }

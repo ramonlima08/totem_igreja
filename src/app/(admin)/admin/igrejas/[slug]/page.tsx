@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { requireChurchAccess } from "@/lib/church-access";
 import { content } from "@/modules/content";
+import { inbox } from "@/modules/inbox";
 import { canManageMenu } from "@/shared/kernel/church-access";
 import { buttonClasses } from "@/shared/ui/button";
 import { PageHeader } from "@/shared/ui/panel-shell";
@@ -22,13 +23,12 @@ const NEXT_STEPS = [
   "Grupos de vida",
   "Liderança, páginas e contatos",
   "Pix e redes sociais",
-  "Caixa de entrada (inscrições, visitantes e pedidos de oração)",
 ];
 
 async function Overview({ params }: Pick<PageProps<"/admin/igrejas/[slug]">, "params">) {
   const { slug } = await params;
   const access = await requireChurchAccess(slug);
-  const modules = await content.listMenu(access);
+  const [modules, newMessages] = await Promise.all([content.listMenu(access), inbox.countNewInbox(access)]);
   const visible = modules.filter((module) => module.enabled).length;
   const base = `/admin/igrejas/${access.tenant.slug}`;
 
@@ -37,6 +37,19 @@ async function Overview({ params }: Pick<PageProps<"/admin/igrejas/[slug]">, "pa
       <PageHeader title={access.tenant.name} description="Gerencie o que aparece no totem da sua igreja." />
 
       <div className="grid gap-4 sm:grid-cols-2">
+        <section className="rounded-card bg-white p-6 shadow-sm ring-1 ring-brand-100/60 sm:col-span-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-accent-600">Caixa de entrada</p>
+          <p className="mt-2 text-3xl font-extrabold text-brand-800">
+            {newMessages}{" "}
+            <span className="text-lg font-semibold text-muted">
+              {newMessages === 1 ? "mensagem nova" : "mensagens novas"}
+            </span>
+          </p>
+          <p className="mt-2 text-sm text-muted">Visitantes, pedidos de oração e inscrições que chegaram pelo totem.</p>
+          <Link href={`${base}/caixa-de-entrada`} className={`${buttonClasses("primary")} mt-5`}>
+            Abrir a caixa de entrada
+          </Link>
+        </section>
         <section className="rounded-card bg-white p-6 shadow-sm ring-1 ring-brand-100/60">
           <p className="text-xs font-semibold uppercase tracking-widest text-accent-600">Menu do totem</p>
           <p className="mt-2 text-3xl font-extrabold text-brand-800">
