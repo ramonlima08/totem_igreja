@@ -1,8 +1,9 @@
 // Formatação de datas e horários no fuso da igreja (o tablet pode estar em outro fuso).
 import type { Service } from "@/modules/kiosk/domain/snapshot";
 
-export const WEEKDAYS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-export const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+import { WEEKDAYS } from "@/shared/kernel/weekdays";
+
+export { WEEKDAYS, WEEKDAYS_SHORT } from "@/shared/kernel/weekdays";
 
 type ZonedNow = { weekday: number; minutes: number; hour: number };
 

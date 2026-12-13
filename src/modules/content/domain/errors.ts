@@ -9,4 +9,9 @@ export const ContentErrors = {
   titleTooLong: () => domainError("title_too_long", `O nome pode ter no máximo ${MENU_TITLE_MAX} caracteres.`, "title"),
   subtitleTooLong: () => domainError("subtitle_too_long", `A descrição pode ter no máximo ${MENU_SUBTITLE_MAX} caracteres.`, "subtitle"),
   cannotMove: () => domainError("cannot_move", "Este módulo já está na ponta do menu."),
+  required: (field: string, message: string) => domainError("required", message, field),
+  invalid: (field: string, message: string) => domainError("invalid", message, field),
+  tooLong: (field: string, max: number) => domainError("too_long", `Use no máximo ${max} caracteres.`, field),
+  noScheduleModule: () => domainError("no_schedule_module", "Esta igreja não tem um módulo de cultos."),
+  scheduleNotFound: () => domainError("schedule_not_found", "Culto não encontrado."),
 };

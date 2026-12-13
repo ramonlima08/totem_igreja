@@ -19,3 +19,11 @@ export const CHURCH_ROLE_LABEL: Record<ChurchRole, string> = {
 export function canManageMenu(access: ChurchAccess): boolean {
   return access.role !== "editor";
 }
+
+/**
+ * Editar conteúdo de um módulo: responsável e administradores sempre; editor só com
+ * permissão no módulo (member_module_permissions.can_edit_content).
+ */
+export function canEditContent(access: ChurchAccess, editorHasModulePermission: boolean): boolean {
+  return access.role !== "editor" || editorHasModulePermission;
+}

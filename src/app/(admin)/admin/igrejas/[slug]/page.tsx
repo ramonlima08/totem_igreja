@@ -19,7 +19,6 @@ export default function ChurchOverviewPage({ params }: PageProps<"/admin/igrejas
 }
 
 const NEXT_STEPS = [
-  "Cultos e horários",
   "Eventos, batismo, ministérios e cursos",
   "Grupos de vida",
   "Liderança, páginas e contatos",

@@ -41,6 +41,7 @@ async function ChurchNav({ params }: Pick<LayoutProps<"/admin/igrejas/[slug]">, 
         items={[
           { href: base, label: "Visão geral" },
           { href: `${base}/menu`, label: "Menu do totem" },
+          { href: `${base}/cultos`, label: "Cultos e horários" },
         ]}
       />
       <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 text-xs font-semibold lg:flex-col">

@@ -161,5 +161,10 @@ drizzle/                # migrations SQL versionadas
   ordenar).
 - **Server actions** do painel: validam a entrada com zod, chamam `requireChurchAccess` de novo e o
   caso de uso, e usam `refresh()` (`next/cache`) para atualizar a tela.
+- **Conteúdo por módulo:** editar conteúdo exige `canEditContent` — responsável e administradores
+  sempre; editor só com `member_module_permissions.can_edit_content` no módulo (porta
+  `ModulePermissions`, checada em `mayEditModule`). Validação de regras (ex.: término depois do
+  início) fica no domínio (`validateSchedule`); o banco repete as regras críticas em CHECKs.
+- Cultos (`/cultos`): listar por dia, criar, editar, ocultar do totem (`active`) e excluir.
 - Rotas: área geral em `(admin)/admin/(geral)` (lista de igrejas, alterar senha); cada igreja tem
   layout próprio com navegação em `admin/igrejas/[slug]`.
