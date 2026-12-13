@@ -308,7 +308,8 @@ inscrições da igreja (a senha é mantida).
 - [x] Eventos, batismo, ministérios e cursos no painel (turmas, vagas, prazo, cor, descanso)
 - [x] Grupos de vida no painel (bairro, endereço, dia, horário, público, anfitrião)
 - [x] Liderança e páginas (Nossa igreja, Fale conosco) no painel
-- [ ] Pix e redes sociais no painel
+- [x] Pix e redes sociais no painel
+- [ ] Envio de fotos (líderes, eventos, grupos)
 - [x] Caixa de entrada: filtros, busca, situação, inscrição, anotações, histórico e planilha CSV
 - [x] Equipe: adicionar administradores e editores (senha provisória) e permissões por módulo
 - [ ] Caixa de entrada no painel

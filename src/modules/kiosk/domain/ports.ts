@@ -36,9 +36,7 @@ export interface KioskReader {
   findSubmissionTarget(tenantId: string, moduleId: string, itemId?: string): Promise<SubmissionTarget | null>;
 }
 
-export interface QrRenderer {
-  toSvg(text: string): Promise<string>;
-}
+export type { QrRenderer } from "@/shared/kernel/qr";
 
 export type WriteOutcome = "created" | "duplicate" | "full" | "closed";
 

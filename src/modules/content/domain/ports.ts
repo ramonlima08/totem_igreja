@@ -3,6 +3,7 @@ import type { DirectoryModule, LifeGroup, LifeGroupOptions, LifeGroupWrite } fro
 import type { Leader, LeaderInput } from "./leader";
 import type { MenuModule, MenuModulePatch } from "./menu";
 import type { PageModule, PageSection } from "./page";
+import type { PixKey, PixKeyInput, QrLink, QrLinkInput } from "./qrcodes";
 import type { Schedule, ScheduleInput, ScheduleModule } from "./schedule";
 import type { ContentScope } from "./scope";
 
@@ -81,4 +82,22 @@ export interface PageRepository {
    * ordem recebida. false se algum id não é desta página (alguém mexeu ao mesmo tempo).
    */
   save(scope: ContentScope, moduleId: string, sections: PageSection[]): Promise<boolean>;
+}
+
+/** Lista de um módulo de QR Codes: links (redes sociais) ou chaves Pix. */
+export type QrEntity = "link" | "pix";
+
+export interface QrRepository {
+  /** Módulos de QR Codes (tipo "qrcodes") na ordem do menu. */
+  listModules(scope: ContentScope): Promise<ContentModule[]>;
+  findModule(scope: ContentScope, moduleSlug: string): Promise<ContentModule | null>;
+  links(scope: ContentScope, moduleId: string): Promise<QrLink[]>;
+  pixKeys(scope: ContentScope, moduleId: string): Promise<PixKey[]>;
+  createLink(scope: ContentScope, moduleId: string, input: QrLinkInput): Promise<string>;
+  updateLink(scope: ContentScope, moduleId: string, id: string, input: QrLinkInput): Promise<boolean>;
+  createPixKey(scope: ContentScope, moduleId: string, input: PixKeyInput): Promise<string>;
+  updatePixKey(scope: ContentScope, moduleId: string, id: string, input: PixKeyInput): Promise<boolean>;
+  remove(scope: ContentScope, moduleId: string, entity: QrEntity, id: string): Promise<boolean>;
+  /** Grava a ordem de uma das listas (ids na ordem desejada). */
+  reorder(scope: ContentScope, moduleId: string, entity: QrEntity, orderedIds: string[]): Promise<void>;
 }

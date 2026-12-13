@@ -1,6 +1,6 @@
 import QRCode from "qrcode";
 
-import type { QrRenderer } from "../domain/ports";
+import type { QrRenderer } from "@/shared/kernel/qr";
 
 export class QrCodeSvgRenderer implements QrRenderer {
   toSvg(text: string): Promise<string> {

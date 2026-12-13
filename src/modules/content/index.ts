@@ -20,3 +20,4 @@ export type { Leader, LeaderInput } from "./domain/leader";
 export type { LeaderBoard } from "./application/leaders";
 export type { PageSection } from "./domain/page";
 export type { PageBoard } from "./application/pages";
+export type { QrBoard } from "./application/qrcodes";

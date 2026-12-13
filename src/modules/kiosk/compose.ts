@@ -4,7 +4,7 @@ import { makeGetKioskSnapshot } from "./application/get-kiosk-snapshot";
 import { makeSubmitKioskForm } from "./application/submit-kiosk-form";
 import { DrizzleKioskReader } from "./infrastructure/drizzle-kiosk-reader";
 import { DrizzleSubmissionWriter } from "./infrastructure/drizzle-submission-writer";
-import { QrCodeSvgRenderer } from "./infrastructure/qrcode-renderer";
+import { QrCodeSvgRenderer } from "@/shared/infrastructure/qrcode-renderer";
 
 export function composeKiosk(run: RunInContext) {
   const reader = new DrizzleKioskReader(run);

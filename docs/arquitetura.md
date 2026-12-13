@@ -185,6 +185,11 @@ drizzle/                # migrations SQL versionadas
 - Páginas (`/paginas/[modulo]`, módulos `page`): editor de blocos (texto, versículo, valores,
   contatos) salvo de uma vez — atualiza blocos com id, cria os novos e apaga os que saíram, na
   ordem enviada. "Oculto" = `status` draft. Blocos de imagem são mantidos (só ordem/visibilidade).
+- Pix e redes sociais (`/qrcodes/[modulo]`, módulos `qrcodes`): links (o painel completa
+  "@perfil", telefone do WhatsApp etc. no endereço do QR Code) e chaves Pix (CPF/CNPJ com dígito
+  verificador, celular em +55…, aleatória em UUID). Cada item mostra o QR Code e o Pix "copia e
+  cola" para conferir com o celular. O BR Code (`shared/kernel/pix.ts`) e o desenho do QR
+  (`shared/infrastructure/qrcode-renderer.ts`) são compartilhados com o totem.
 - O menu lateral do painel agrupa os itens (Geral / Totem) com títulos (`NavItem` com `heading`).
 - **Equipe** (módulo `team`, `/equipe`): responsável, administradores e plataforma gerenciam
   (`canManageTeam`); administradores só são alterados pelo responsável ou pela plataforma

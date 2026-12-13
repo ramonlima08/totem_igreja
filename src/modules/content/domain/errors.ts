@@ -24,6 +24,7 @@ export const ContentErrors = {
   noPeopleModule: () => domainError("no_people_module", "Esta igreja não tem um módulo de liderança."),
   leaderNotFound: () => domainError("leader_not_found", "Pessoa não encontrada."),
   sectionNotFound: () => domainError("section_not_found", "Um dos blocos foi removido por outra pessoa. Recarregue a página."),
+  qrEntryNotFound: () => domainError("qr_entry_not_found", "Item não encontrado. Recarregue a página."),
   contentModuleNotFound: () => domainError("content_module_not_found", "Módulo não encontrado."),
   itemNotFound: () => domainError("item_not_found", "Item não encontrado."),
   itemHasEnrollments: () =>

@@ -25,7 +25,7 @@ export function PanelShell({ area, nav, user, children }: PanelShellProps) {
         {nav}
         <div className="lg:mt-auto">{user}</div>
       </aside>
-      <main className="flex-1 p-5 sm:p-8 lg:p-10">
+      <main className="min-w-0 flex-1 p-5 sm:p-8 lg:p-10">
         <div className="mx-auto max-w-5xl">{children}</div>
       </main>
     </div>
