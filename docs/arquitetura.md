@@ -180,6 +180,12 @@ drizzle/                # migrations SQL versionadas
   "Grupos de Vida Vitoriosa"): criar, editar, ativar/desativar e excluir (com pedidos de
   "Quero participar", só desativar). O bairro é digitado ou escolhido; o repositório reaproveita
   o bairro da mesma cidade sem diferenciar maiúsculas, ou cria um novo.
+- Liderança (`/lideranca`, primeiro módulo `people`): pessoas com cargo e mini bio, ordem com
+  ↑/↓ (é a ordem do totem), ocultar e excluir.
+- Páginas (`/paginas/[modulo]`, módulos `page`): editor de blocos (texto, versículo, valores,
+  contatos) salvo de uma vez — atualiza blocos com id, cria os novos e apaga os que saíram, na
+  ordem enviada. "Oculto" = `status` draft. Blocos de imagem são mantidos (só ordem/visibilidade).
+- O menu lateral do painel agrupa os itens (Geral / Totem) com títulos (`NavItem` com `heading`).
 - **Equipe** (módulo `team`, `/equipe`): responsável, administradores e plataforma gerenciam
   (`canManageTeam`); administradores só são alterados pelo responsável ou pela plataforma
   (`canManageMemberRole`); ninguém altera o próprio acesso. Adicionar por e-mail: conta existente

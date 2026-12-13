@@ -16,3 +16,7 @@ export type { ItemBoard } from "./application/list-items";
 export type { ItemEditor } from "./application/get-item";
 export type { LifeGroup, LifeGroupInput } from "./domain/life-group";
 export type { LifeGroupBoard } from "./application/life-groups";
+export type { Leader, LeaderInput } from "./domain/leader";
+export type { LeaderBoard } from "./application/leaders";
+export type { PageSection } from "./domain/page";
+export type { PageBoard } from "./application/pages";

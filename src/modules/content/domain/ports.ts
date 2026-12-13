@@ -1,6 +1,8 @@
 import type { ItemDetail, ItemStatus, ItemSummary, ItemWrite } from "./item";
 import type { DirectoryModule, LifeGroup, LifeGroupOptions, LifeGroupWrite } from "./life-group";
+import type { Leader, LeaderInput } from "./leader";
 import type { MenuModule, MenuModulePatch } from "./menu";
+import type { PageModule, PageSection } from "./page";
 import type { Schedule, ScheduleInput, ScheduleModule } from "./schedule";
 import type { ContentScope } from "./scope";
 
@@ -56,4 +58,27 @@ export interface LifeGroupRepository {
   update(scope: ContentScope, moduleId: string, id: string, input: LifeGroupWrite): Promise<boolean>;
   setActive(scope: ContentScope, moduleId: string, id: string, active: boolean): Promise<boolean>;
   remove(scope: ContentScope, moduleId: string, id: string): Promise<"removed" | "not_found" | "has_contacts">;
+}
+
+export interface LeaderRepository {
+  /** Primeiro módulo de liderança (tipo "people") da igreja. */
+  findModule(scope: ContentScope): Promise<ContentModule | null>;
+  list(scope: ContentScope, moduleId: string): Promise<Leader[]>;
+  create(scope: ContentScope, moduleId: string, input: LeaderInput): Promise<string>;
+  update(scope: ContentScope, moduleId: string, id: string, input: LeaderInput): Promise<boolean>;
+  remove(scope: ContentScope, moduleId: string, id: string): Promise<boolean>;
+  /** Grava a ordem (ids na ordem desejada). */
+  reorder(scope: ContentScope, moduleId: string, orderedIds: string[]): Promise<void>;
+}
+
+export interface PageRepository {
+  /** Módulos de página (tipo "page") na ordem do menu. */
+  listModules(scope: ContentScope): Promise<PageModule[]>;
+  findModule(scope: ContentScope, moduleSlug: string): Promise<PageModule | null>;
+  sections(scope: ContentScope, moduleId: string): Promise<PageSection[]>;
+  /**
+   * Grava a página: atualiza os blocos com id, cria os sem id e apaga os que saíram, na
+   * ordem recebida. false se algum id não é desta página (alguém mexeu ao mesmo tempo).
+   */
+  save(scope: ContentScope, moduleId: string, sections: PageSection[]): Promise<boolean>;
 }

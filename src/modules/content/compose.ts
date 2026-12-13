@@ -2,6 +2,7 @@ import type { RunInContext } from "@/db/context";
 
 import { makeDeleteSchedule } from "./application/delete-schedule";
 import { makeGetItem } from "./application/get-item";
+import { makeDeleteLeader, makeLeadersTitle, makeListLeaders, makeMoveLeader, makeSaveLeader } from "./application/leaders";
 import {
   makeDeleteLifeGroup,
   makeLifeGroupsTitle,
@@ -13,12 +14,15 @@ import { makeListItemModules, makeListItems } from "./application/list-items";
 import { makeListMenu } from "./application/list-menu";
 import { makeListSchedules } from "./application/list-schedules";
 import { makeMoveMenuModule } from "./application/move-menu-module";
+import { makeGetPage, makeListPageModules, makeSavePage } from "./application/pages";
 import { makeDeleteItem, makeSaveItem, makeSetItemStatus } from "./application/save-item";
 import { makeSaveSchedule } from "./application/save-schedule";
 import { makeUpdateMenuModule } from "./application/update-menu-module";
 import { DrizzleItemRepository } from "./infrastructure/drizzle-item-repository";
+import { DrizzleLeaderRepository } from "./infrastructure/drizzle-leader-repository";
 import { DrizzleLifeGroupRepository } from "./infrastructure/drizzle-life-group-repository";
 import { DrizzleMenuRepository } from "./infrastructure/drizzle-menu-repository";
+import { DrizzlePageRepository } from "./infrastructure/drizzle-page-repository";
 import { DrizzleModulePermissions } from "./infrastructure/drizzle-module-permissions";
 import { DrizzleScheduleRepository } from "./infrastructure/drizzle-schedule-repository";
 
@@ -28,6 +32,8 @@ export function composeContent(run: RunInContext) {
   const schedules = new DrizzleScheduleRepository(run);
   const items = new DrizzleItemRepository(run);
   const groups = new DrizzleLifeGroupRepository(run);
+  const leaders = new DrizzleLeaderRepository(run);
+  const pages = new DrizzlePageRepository(run);
   const permissions = new DrizzleModulePermissions(run);
 
   return {
@@ -48,5 +54,13 @@ export function composeContent(run: RunInContext) {
     saveLifeGroup: makeSaveLifeGroup({ groups, permissions }),
     setLifeGroupActive: makeSetLifeGroupActive({ groups, permissions }),
     deleteLifeGroup: makeDeleteLifeGroup({ groups, permissions }),
+    leadersTitle: makeLeadersTitle({ leaders }),
+    listLeaders: makeListLeaders({ leaders, permissions }),
+    saveLeader: makeSaveLeader({ leaders, permissions }),
+    deleteLeader: makeDeleteLeader({ leaders, permissions }),
+    moveLeader: makeMoveLeader({ leaders, permissions }),
+    listPageModules: makeListPageModules({ pages }),
+    getPage: makeGetPage({ pages, permissions }),
+    savePage: makeSavePage({ pages, permissions }),
   };
 }

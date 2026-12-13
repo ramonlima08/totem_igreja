@@ -5,7 +5,7 @@ import { requireChurchAccess } from "@/lib/church-access";
 import { content } from "@/modules/content";
 import { inbox } from "@/modules/inbox";
 import { canManageTeam, CHURCH_ROLE_LABEL } from "@/shared/kernel/church-access";
-import { NavLinks } from "@/shared/ui/nav-links";
+import { NavLinks, type NavItem } from "@/shared/ui/nav-links";
 import { PanelShell } from "@/shared/ui/panel-shell";
 
 export default function ChurchLayout({ children, params }: LayoutProps<"/admin/igrejas/[slug]">) {
@@ -32,11 +32,25 @@ async function ChurchNav({ params }: Pick<LayoutProps<"/admin/igrejas/[slug]">, 
   const { slug } = await params;
   const access = await requireChurchAccess(slug);
   const base = `/admin/igrejas/${access.tenant.slug}`;
-  const [itemModules, groupsTitle, newMessages] = await Promise.all([
+  const [itemModules, pageModules, groupsTitle, leadersTitle, newMessages] = await Promise.all([
     content.listItemModules(access),
+    content.listPageModules(access),
     content.lifeGroupsTitle(access),
+    content.leadersTitle(access),
     inbox.countNewInbox(access),
   ]);
+  const items: NavItem[] = [
+    { href: base, label: "Visão geral" },
+    { href: `${base}/caixa-de-entrada`, label: newMessages > 0 ? `Caixa de entrada (${newMessages})` : "Caixa de entrada" },
+    ...(canManageTeam(access) ? [{ href: `${base}/equipe`, label: "Equipe" }] : []),
+    { heading: "Totem" },
+    { href: `${base}/menu`, label: "Menu do totem" },
+    ...pageModules.map((module) => ({ href: `${base}/paginas/${module.slug}`, label: module.title })),
+    ...(leadersTitle ? [{ href: `${base}/lideranca`, label: leadersTitle }] : []),
+    { href: `${base}/cultos`, label: "Cultos e horários" },
+    ...itemModules.map((module) => ({ href: `${base}/conteudo/${module.slug}`, label: module.title })),
+    ...(groupsTitle ? [{ href: `${base}/grupos`, label: groupsTitle }] : []),
+  ];
 
   return (
     <div className="space-y-4">
@@ -44,17 +58,7 @@ async function ChurchNav({ params }: Pick<LayoutProps<"/admin/igrejas/[slug]">, 
         <p className="truncate font-bold">{access.tenant.name}</p>
         <p className="text-xs text-brand-100">{CHURCH_ROLE_LABEL[access.role]}</p>
       </div>
-      <NavLinks
-        items={[
-          { href: base, label: "Visão geral" },
-          { href: `${base}/caixa-de-entrada`, label: newMessages > 0 ? `Caixa de entrada (${newMessages})` : "Caixa de entrada" },
-          { href: `${base}/menu`, label: "Menu do totem" },
-          { href: `${base}/cultos`, label: "Cultos e horários" },
-          ...itemModules.map((module) => ({ href: `${base}/conteudo/${module.slug}`, label: module.title })),
-          ...(groupsTitle ? [{ href: `${base}/grupos`, label: groupsTitle }] : []),
-          ...(canManageTeam(access) ? [{ href: `${base}/equipe`, label: "Equipe" }] : []),
-        ]}
-      />
+      <NavLinks items={items} />
       <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 text-xs font-semibold lg:flex-col">
         <a href={`/totem/${access.tenant.slug}`} target="_blank" rel="noreferrer" className="text-accent-300 hover:underline">
           Abrir o totem ↗

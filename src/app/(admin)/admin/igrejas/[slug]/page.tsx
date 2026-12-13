@@ -20,7 +20,6 @@ export default function ChurchOverviewPage({ params }: PageProps<"/admin/igrejas
 }
 
 const NEXT_STEPS = [
-  "Liderança, páginas e contatos",
   "Pix e redes sociais",
 ];
 

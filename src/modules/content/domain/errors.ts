@@ -21,6 +21,9 @@ export const ContentErrors = {
       "life_group_has_contacts",
       "Este grupo já recebeu pedidos de participação e não pode ser excluído. Desative para tirá-lo do totem.",
     ),
+  noPeopleModule: () => domainError("no_people_module", "Esta igreja não tem um módulo de liderança."),
+  leaderNotFound: () => domainError("leader_not_found", "Pessoa não encontrada."),
+  sectionNotFound: () => domainError("section_not_found", "Um dos blocos foi removido por outra pessoa. Recarregue a página."),
   contentModuleNotFound: () => domainError("content_module_not_found", "Módulo não encontrado."),
   itemNotFound: () => domainError("item_not_found", "Item não encontrado."),
   itemHasEnrollments: () =>

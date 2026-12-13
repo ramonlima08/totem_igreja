@@ -3,12 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export type NavItem = { href: string; label: string };
+export type NavLinkItem = { href: string; label: string };
+/** Link ou título de seção do menu. */
+export type NavItem = NavLinkItem | { heading: string };
+
+const isLink = (item: NavItem): item is NavLinkItem => "href" in item;
 
 export function NavLinks({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   // Só o item mais específico fica ativo (/admin/senha não acende também /admin).
   const activeHref = items
+    .filter(isLink)
     .map((item) => item.href)
     .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
     .sort((a, b) => b.length - a.length)[0];
@@ -16,6 +21,13 @@ export function NavLinks({ items }: { items: NavItem[] }) {
   return (
     <nav className="flex flex-wrap gap-1 lg:flex-col">
       {items.map((item) => {
+        if (!isLink(item)) {
+          return (
+            <p key={`h:${item.heading}`} className="basis-full px-4 pt-3 pb-1 text-[0.7rem] font-bold tracking-widest text-brand-200/80 uppercase">
+              {item.heading}
+            </p>
+          );
+        }
         const active = item.href === activeHref;
         return (
           <Link
