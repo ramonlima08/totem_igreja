@@ -308,6 +308,7 @@ inscrições da igreja (a senha é mantida).
 - [x] Eventos, batismo, ministérios e cursos no painel (turmas, vagas, prazo, cor, descanso)
 - [ ] Conteúdo no painel (grupos de vida, líderes, páginas, Pix…)
 - [x] Caixa de entrada: filtros, busca, situação, inscrição, anotações, histórico e planilha CSV
+- [x] Equipe: adicionar administradores e editores (senha provisória) e permissões por módulo
 - [ ] Caixa de entrada no painel
 - [ ] Envio de WhatsApp aos líderes (Evolution API)
 - [ ] Pareamento de totens e modo offline completo (Service Worker + fila)

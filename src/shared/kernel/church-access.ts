@@ -27,3 +27,18 @@ export function canManageMenu(access: ChurchAccess): boolean {
 export function canEditContent(access: ChurchAccess, editorHasModulePermission: boolean): boolean {
   return access.role !== "editor" || editorHasModulePermission;
 }
+
+/** Ver e alterar a equipe: responsável, administradores e plataforma. */
+export function canManageTeam(access: ChurchAccess): boolean {
+  return access.role !== "editor";
+}
+
+/**
+ * Quem pode mexer num membro com este papel: o responsável nunca é alterado por aqui;
+ * administradores só são alterados pelo responsável ou pela plataforma.
+ */
+export function canManageMemberRole(access: ChurchAccess, targetRole: ChurchRole): boolean {
+  if (!canManageTeam(access) || targetRole === "owner" || targetRole === "platform") return false;
+  if (targetRole === "admin") return access.role === "owner" || access.role === "platform";
+  return true;
+}

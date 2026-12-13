@@ -4,7 +4,7 @@ import { UserMenu, UserMenuSkeleton } from "@/app/_components/user-menu";
 import { requireChurchAccess } from "@/lib/church-access";
 import { content } from "@/modules/content";
 import { inbox } from "@/modules/inbox";
-import { CHURCH_ROLE_LABEL } from "@/shared/kernel/church-access";
+import { canManageTeam, CHURCH_ROLE_LABEL } from "@/shared/kernel/church-access";
 import { NavLinks } from "@/shared/ui/nav-links";
 import { PanelShell } from "@/shared/ui/panel-shell";
 
@@ -47,6 +47,7 @@ async function ChurchNav({ params }: Pick<LayoutProps<"/admin/igrejas/[slug]">, 
           { href: `${base}/menu`, label: "Menu do totem" },
           { href: `${base}/cultos`, label: "Cultos e horários" },
           ...itemModules.map((module) => ({ href: `${base}/conteudo/${module.slug}`, label: module.title })),
+          ...(canManageTeam(access) ? [{ href: `${base}/equipe`, label: "Equipe" }] : []),
         ]}
       />
       <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 text-xs font-semibold lg:flex-col">

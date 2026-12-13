@@ -176,6 +176,13 @@ drizzle/                # migrations SQL versionadas
   para o Excel). Quem vê o quê é a RLS (`app.can_view_inbox`): responsável e administradores veem
   tudo; editor só os módulos com `can_view_inbox`. Reconfirmar inscrição respeita as vagas
   (trigger `TI001` → mensagem de vagas esgotadas).
+- **Equipe** (módulo `team`, `/equipe`): responsável, administradores e plataforma gerenciam
+  (`canManageTeam`); administradores só são alterados pelo responsável ou pela plataforma
+  (`canManageMemberRole`); ninguém altera o próprio acesso. Adicionar por e-mail: conta existente
+  entra direto; sem conta, cria usuário + `accounts` (credential) com senha provisória gerada no
+  servidor e mostrada uma vez (não há envio de e-mail). Editor tem permissões por módulo
+  (`member_module_permissions`: editar conteúdo / ver caixa de entrada); virar administrador apaga
+  as permissões por módulo. A caixa de entrada repete a regra do editor na aplicação além da RLS.
 - **Datas no painel** são a hora local da igreja (`tenants.timezone`): o formulário envia
   `YYYY-MM-DDTHH:MM` e o domínio converte com `shared/kernel/zoned-time.ts`.
 - **ChurchScope** (`shared/kernel/church-scope.ts`: `tenantId`, `userId`, `platform`) é o contexto de banco dos repositórios do

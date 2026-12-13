@@ -31,8 +31,9 @@ const rawColumns = {
   consentAt: submissions.consentAt,
 };
 
-function filterWhere(scope: ChurchScope, filter: InboxFilter): SQL {
+function filterWhere(scope: ChurchScope, filter: InboxFilter, restrictTo: string[] | null): SQL {
   const conditions: SQL[] = [eq(submissions.tenantId, scope.tenantId)];
+  if (restrictTo) conditions.push(restrictTo.length > 0 ? inArray(submissions.tenantModuleId, restrictTo) : sql`false`);
   if (filter.status === "open") conditions.push(inArray(submissions.status, ["new", "in_progress"]));
   else if (filter.status !== "all") conditions.push(eq(submissions.status, filter.status));
   if (filter.moduleId) conditions.push(eq(submissions.tenantModuleId, filter.moduleId));
@@ -99,9 +100,9 @@ export class DrizzleInboxRepository implements InboxRepository {
     });
   }
 
-  list(scope: ChurchScope, filter: InboxFilter, limit: number, offset: number) {
+  list(scope: ChurchScope, filter: InboxFilter, restrictTo: string[] | null, limit: number, offset: number) {
     return this.run(scope, async (tx) => {
-      const where = filterWhere(scope, filter);
+      const where = filterWhere(scope, filter, restrictTo);
       const [rows, [{ total }]] = await Promise.all([
         this.selectRaw(tx).where(where).orderBy(desc(submissions.receivedAt)).limit(limit).offset(offset),
         tx.select({ total: count() }).from(submissions).where(where),
