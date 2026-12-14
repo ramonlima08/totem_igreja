@@ -3,8 +3,9 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 
 import { ContentErrors } from "./errors";
 
-/** Foto já enviada (módulo media): o id vai para o banco, o endereço é para mostrar. */
-export type LeaderPhoto = { id: string; url: string };
+import type { ImageRef } from "./image-ref";
+
+export type LeaderPhoto = ImageRef;
 
 /** Pastor ou líder (módulo do tipo "people"). A ordem da lista é a ordem no totem. */
 export type Leader = { id: string; name: string; roleTitle: string | null; bio: string | null; active: boolean; photo: LeaderPhoto | null };

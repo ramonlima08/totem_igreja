@@ -22,3 +22,6 @@ export type { LeaderBoard } from "./application/leaders";
 export type { PageSection } from "./domain/page";
 export type { PageBoard } from "./application/pages";
 export type { QrBoard } from "./application/qrcodes";
+export type { StandbyBoard } from "./application/standby";
+export type { StandbySlide, StandbySlideInput } from "./domain/standby";
+export type { ImageRef } from "./domain/image-ref";

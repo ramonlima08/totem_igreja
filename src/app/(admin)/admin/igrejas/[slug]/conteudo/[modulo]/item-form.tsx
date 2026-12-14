@@ -11,6 +11,8 @@ import { WEEKDAYS } from "@/shared/kernel/weekdays";
 import { Button, buttonClasses } from "@/shared/ui/button";
 import { THEME_GRADIENT } from "@/shared/ui/event-themes";
 
+import { COVER_HINT } from "../../_media/hints";
+import { ImageField, type ImageValue } from "../../_media/image-field";
 import { saveItemAction } from "./actions";
 
 type Props = {
@@ -19,6 +21,7 @@ type Props = {
   moduleTitle: string;
   id: string | null;
   initial: ItemInput;
+  initialCover: ImageValue;
   canEdit: boolean;
 };
 
@@ -29,9 +32,10 @@ const NEW_SESSION: ItemSession = { weekday: 0, startsOn: null, startTime: "19:00
 const controlBase =
   "block w-full rounded-xl border-0 bg-white px-4 py-2.5 text-ink ring-1 ring-inset focus:ring-2 focus:ring-brand-500 focus:outline-none disabled:bg-surface";
 
-export function ItemForm({ slug, moduleSlug, moduleTitle, id, initial, canEdit }: Props) {
+export function ItemForm({ slug, moduleSlug, moduleTitle, id, initial, initialCover, canEdit }: Props) {
   const router = useRouter();
   const [values, setValues] = useState<ItemInput>(initial);
+  const [cover, setCover] = useState<ImageValue>(initialCover);
   const [error, setError] = useState<FieldError | null>(null);
   const [pending, startTransition] = useTransition();
   const listHref = `/admin/igrejas/${slug}/conteudo/${moduleSlug}`;
@@ -52,7 +56,7 @@ export function ItemForm({ slug, moduleSlug, moduleTitle, id, initial, canEdit }
     event.preventDefault();
     setError(null);
     startTransition(async () => {
-      const result = await saveItemAction(slug, moduleSlug, id, values);
+      const result = await saveItemAction(slug, moduleSlug, id, { ...values, coverMediaId: cover?.id ?? null });
       if (result.ok) router.push(listHref);
       else setError({ message: result.message, field: result.field });
     });
@@ -276,8 +280,11 @@ export function ItemForm({ slug, moduleSlug, moduleTitle, id, initial, canEdit }
         </Section>
 
         <Section title="Aparência no totem">
+          <div className="sm:col-span-2">
+            <ImageField slug={slug} label="Capa" value={cover} onChange={setCover} hint={COVER_HINT} disabled={pending || !canEdit} />
+          </div>
           <div className="space-y-2 sm:col-span-2">
-            <p className="text-sm font-semibold text-brand-900">Cor do card</p>
+            <p className="text-sm font-semibold text-brand-900">Cor do card {cover ? <span className="font-normal text-muted">(fundo ao redor da capa)</span> : null}</p>
             <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Cor do card">
               {EVENT_THEMES.map((theme) => (
                 <button

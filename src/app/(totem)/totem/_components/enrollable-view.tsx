@@ -5,6 +5,7 @@ import { CalendarDays, ChevronRight, Clock3, MapPin, Users, WifiOff } from "luci
 import type { KioskItem, KioskModule } from "@/modules/kiosk/domain/snapshot";
 
 import { Empty } from "./empty";
+import { FramedImage } from "./kiosk-image";
 import { WEEKDAYS, dateBadge, formatEventDate, formatTime } from "./format";
 import type { Navigate } from "./kiosk-app";
 import { useOnline } from "./use-online";
@@ -16,6 +17,9 @@ type Props = {
   timezone: string;
   navigate: Navigate;
 };
+
+/** Capa nos cards da lista: faixa 16:9 (imagem vertical aparece inteira, com a cor do tema ao redor). */
+const CARD_ASPECT = 16 / 9;
 
 export function EnrollableView({ kioskModule, itemId, timezone, navigate }: Props) {
   const selected = itemId ? kioskModule.items.find((item) => item.id === itemId) : undefined;
@@ -31,11 +35,22 @@ export function EnrollableView({ kioskModule, itemId, timezone, navigate }: Prop
             onClick={() => navigate({ name: "module", moduleId: kioskModule.id, itemId: item.id })}
             className="flex h-full w-full flex-col overflow-hidden rounded-[1.75rem] bg-white text-left shadow-sm ring-1 ring-brand-100/70 transition duration-200 ease-soft active:scale-[0.98]"
           >
-            <div className={`relative flex min-h-36 items-end justify-between gap-4 bg-linear-to-br ${THEME_GRADIENT[item.theme]} p-6 text-white`}>
-              <p className="text-3xl leading-tight font-extrabold">{item.title}</p>
-              {item.startsAt ? <DateBadge iso={item.startsAt} timezone={timezone} /> : null}
-            </div>
+            {item.cover ? (
+              <FramedImage image={item.cover} aspect={CARD_ASPECT} backdrop={`bg-linear-to-br ${THEME_GRADIENT[item.theme]}`}>
+                {item.startsAt ? (
+                  <span className="absolute top-4 right-4">
+                    <DateBadge iso={item.startsAt} timezone={timezone} />
+                  </span>
+                ) : null}
+              </FramedImage>
+            ) : (
+              <div className={`relative flex min-h-36 items-end justify-between gap-4 bg-linear-to-br ${THEME_GRADIENT[item.theme]} p-6 text-white`}>
+                <p className="text-3xl leading-tight font-extrabold">{item.title}</p>
+                {item.startsAt ? <DateBadge iso={item.startsAt} timezone={timezone} /> : null}
+              </div>
+            )}
             <div className="flex flex-1 flex-col gap-4 p-6">
+              {item.cover ? <p className="text-3xl leading-tight font-extrabold text-brand-900">{item.title}</p> : null}
               {item.summary ? <p className="text-xl text-ink/80">{item.summary}</p> : null}
               <div className="mt-auto flex flex-wrap items-center gap-2">
                 {item.enrollmentOpen ? <Badge tone="brand">Inscrições abertas</Badge> : null}
@@ -62,11 +77,25 @@ function ItemDetail({ kioskModule, item, timezone, navigate }: { kioskModule: Pr
 
   return (
     <article className="animate-rise overflow-hidden rounded-[1.75rem] bg-white shadow-sm ring-1 ring-brand-100/70">
-      <div className={`relative bg-linear-to-br ${THEME_GRADIENT[item.theme]} p-10 text-white`}>
+      <div className={`relative overflow-hidden bg-linear-to-br ${THEME_GRADIENT[item.theme]} p-10 text-white`}>
         <div aria-hidden="true" className="absolute -top-20 -right-16 size-72 rounded-full bg-white/10" />
-        <p className="relative text-sm font-bold tracking-[0.2em] text-white/80 uppercase">{kioskModule.title}</p>
-        <h2 className="relative mt-2 text-5xl leading-tight font-extrabold">{item.title}</h2>
-        {item.summary ? <p className="relative mt-4 max-w-3xl text-2xl text-white/90">{item.summary}</p> : null}
+        {/* Com capa: a imagem aparece inteira no próprio formato — ao lado do título no totem horizontal, acima no vertical. */}
+        <div className={item.cover ? "relative flex gap-10 horizontal:flex-row horizontal:items-center vertical:flex-col" : "relative"}>
+          {item.cover ? (
+            // eslint-disable-next-line @next/next/no-img-element -- imagem já comprimida no envio
+            <img
+              src={item.cover.url}
+              alt=""
+              draggable={false}
+              className="size-auto max-w-full rounded-2xl shadow-2xl horizontal:order-2 horizontal:max-h-[50vh] horizontal:max-w-[48%] vertical:max-h-[42vh] vertical:self-center"
+            />
+          ) : null}
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold tracking-[0.2em] text-white/80 uppercase">{kioskModule.title}</p>
+            <h2 className="mt-2 text-5xl leading-tight font-extrabold">{item.title}</h2>
+            {item.summary ? <p className="mt-4 max-w-3xl text-2xl text-white/90">{item.summary}</p> : null}
+          </div>
+        </div>
       </div>
 
       <div className="grid gap-8 p-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:p-10">

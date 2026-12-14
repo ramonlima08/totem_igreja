@@ -99,6 +99,20 @@
       "when": 1797093118010,
       "tag": "0013_grupo6_7_rls_auditoria",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797276491868,
+      "tag": "0014_imagens_orientacao",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797276498413,
+      "tag": "0015_rls_ajustes_totem",
+      "breakpoints": true
     }
   ]
 }

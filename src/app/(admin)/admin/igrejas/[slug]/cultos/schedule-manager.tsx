@@ -8,11 +8,34 @@ import { SCHEDULE_LIMITS, type Schedule, type ScheduleInput } from "@/modules/co
 import { WEEKDAYS } from "@/shared/kernel/weekdays";
 import { Button } from "@/shared/ui/button";
 
+import { COVER_HINT } from "../_media/hints";
+import { ImageField, type ImageValue } from "../_media/image-field";
+
 import { deleteScheduleAction, saveScheduleAction, type ScheduleActionResult } from "./actions";
 
-type Editing = { id: string | null; initial: ScheduleInput } | null;
+type Editing = { id: string | null; initial: ScheduleInput; cover: ImageValue } | null;
 
-const EMPTY: ScheduleInput = { title: "", weekday: 0, startTime: "19:00", endTime: null, location: null, description: null, active: true };
+const EMPTY: ScheduleInput = {
+  title: "",
+  weekday: 0,
+  startTime: "19:00",
+  endTime: null,
+  location: null,
+  description: null,
+  active: true,
+  coverMediaId: null,
+};
+
+const inputOf = ({ title, weekday, startTime, endTime, location, description, active, cover }: Schedule): ScheduleInput => ({
+  title,
+  weekday,
+  startTime,
+  endTime,
+  location,
+  description,
+  active,
+  coverMediaId: cover?.id ?? null,
+});
 
 /** "19:30" → "19h30"; "18:00" → "18h" */
 const formatTime = (time: string) => {
@@ -36,7 +59,7 @@ export function ScheduleManager({ slug, board }: { slug: string; board: Schedule
       ) : null}
 
       {canEdit && !editing ? (
-        <Button onClick={() => setEditing({ id: null, initial: EMPTY })}>
+        <Button onClick={() => setEditing({ id: null, initial: EMPTY, cover: null })}>
           <Plus className="size-4" aria-hidden="true" /> Novo culto
         </Button>
       ) : null}
@@ -47,6 +70,7 @@ export function ScheduleManager({ slug, board }: { slug: string; board: Schedule
           slug={slug}
           id={editing.id}
           initial={editing.initial}
+          initialCover={editing.cover}
           onDone={() => setEditing(null)}
         />
       ) : null}
@@ -65,8 +89,7 @@ export function ScheduleManager({ slug, board }: { slug: string; board: Schedule
                   item={item}
                   canEdit={canEdit}
                   onEdit={() => {
-                    const { id, ...initial } = item;
-                    setEditing({ id, initial });
+                    setEditing({ id: item.id, initial: inputOf(item), cover: item.cover });
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
                 />
@@ -92,10 +115,15 @@ function ScheduleCard({ slug, item, canEdit, onEdit }: { slug: string; item: Sch
     });
   }
 
-  const { id, ...input } = item;
+  const { id } = item;
+  const input = inputOf(item);
 
   return (
     <li className={`rounded-card bg-white p-5 shadow-sm ring-1 ring-brand-100/60 ${item.active ? "" : "opacity-70"} ${pending ? "animate-pulse" : ""}`}>
+      {item.cover ? (
+        // eslint-disable-next-line @next/next/no-img-element -- imagem já comprimida no envio
+        <img src={item.cover.url} alt="" className="mb-4 aspect-video w-full rounded-xl bg-brand-950 object-contain" />
+      ) : null}
       <div className="flex items-start gap-4">
         <span className="flex min-w-20 flex-col items-center rounded-2xl bg-brand-500 px-3 py-2 text-white">
           <Clock3 className="size-4 opacity-80" aria-hidden="true" />
@@ -158,8 +186,21 @@ function ScheduleCard({ slug, item, canEdit, onEdit }: { slug: string; item: Sch
   );
 }
 
-function ScheduleForm({ slug, id, initial, onDone }: { slug: string; id: string | null; initial: ScheduleInput; onDone: () => void }) {
+function ScheduleForm({
+  slug,
+  id,
+  initial,
+  initialCover,
+  onDone,
+}: {
+  slug: string;
+  id: string | null;
+  initial: ScheduleInput;
+  initialCover: ImageValue;
+  onDone: () => void;
+}) {
   const [values, setValues] = useState<ScheduleInput>(initial);
+  const [cover, setCover] = useState<ImageValue>(initialCover);
   const [error, setError] = useState<{ message: string; field?: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -175,7 +216,7 @@ function ScheduleForm({ slug, id, initial, onDone }: { slug: string; id: string 
     event.preventDefault();
     setError(null);
     startTransition(async () => {
-      const result = await saveScheduleAction(slug, id, values);
+      const result = await saveScheduleAction(slug, id, { ...values, coverMediaId: cover?.id ?? null });
       if (result.ok) onDone();
       else setError({ message: result.message, field: result.field });
     });
@@ -247,6 +288,9 @@ function ScheduleForm({ slug, id, initial, onDone }: { slug: string; id: string 
           />
           {fieldError("description")}
         </label>
+        <div className="sm:col-span-2">
+          <ImageField slug={slug} label="Capa" value={cover} onChange={setCover} hint={COVER_HINT} disabled={pending} />
+        </div>
         <label className="flex items-center gap-3 text-sm font-semibold text-brand-900 sm:col-span-2">
           <input type="checkbox" className="size-5 accent-brand-500" checked={values.active} onChange={(event) => set("active", event.target.checked)} />
           Mostrar no totem

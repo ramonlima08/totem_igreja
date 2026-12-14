@@ -6,6 +6,7 @@ import type { Transaction } from "@/db/context";
 import {
   itemSessions,
   items,
+  kioskSettings,
   lifeGroups,
   neighborhoods,
   pageSections,
@@ -19,6 +20,7 @@ import {
 } from "@/db/schema";
 import type { EventTheme } from "@/modules/kiosk/domain/snapshot";
 import { DEFAULT_MODULES } from "@/modules/tenancy/domain/default-modules";
+import type { KioskOrientation } from "@/shared/kernel/kiosk-orientation";
 
 import type { SeedDb } from "./seed-base";
 
@@ -55,6 +57,8 @@ export type PixSeed = {
 };
 
 export type ChurchContent = {
+  /** Formato da tela do totem. No modo completar só grava se a igreja ainda não escolheu. */
+  orientation?: KioskOrientation;
   /** Título/subtítulo próprios da igreja para módulos do menu padrão (chave = slug do módulo). */
   moduleTitles?: Partial<Record<string, { title?: string; subtitle?: string }>>;
   about: SectionSeed[];
@@ -111,6 +115,7 @@ export async function seedChurchContent(
     }
 
     await syncModules(tx, tenantId, content, moduleId);
+    if (content.orientation) await seedOrientation(tx, tenantId, content.orientation, mode);
     if (mode === "fill-missing") {
       console.log(filled.length ? `Módulos preenchidos: ${filled.join(", ")}` : "Nenhum módulo vazio para preencher.");
     }
@@ -191,6 +196,13 @@ function moduleSeeders(content: ChurchContent): ModuleSeeder[] {
       },
     },
   ];
+}
+
+/** Completar não desfaz a escolha feita depois no painel; substituir grava o valor do arquivo. */
+async function seedOrientation(tx: Transaction, tenantId: string, orientation: KioskOrientation, mode: "replace" | "fill-missing") {
+  const insert = tx.insert(kioskSettings).values({ tenantId, orientation });
+  if (mode === "fill-missing") await insert.onConflictDoNothing();
+  else await insert.onConflictDoUpdate({ target: kioskSettings.tenantId, set: { orientation } });
 }
 
 async function clearContent(tx: Transaction, tenantId: string) {

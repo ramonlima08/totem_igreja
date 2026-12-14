@@ -5,6 +5,7 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 import { zonedLocalToDate } from "@/shared/kernel/zoned-time";
 
 import { ContentErrors } from "./errors";
+import type { ImageRef } from "./image-ref";
 
 // Itens com inscrição: eventos, batismo, ministérios e cursos (módulos do tipo "enrollable").
 
@@ -39,6 +40,8 @@ export type ItemInput = {
   capacity: number | null;
   showInStandby: boolean;
   theme: EventTheme;
+  /** Capa opcional; sem ela o totem usa a cor (theme). */
+  coverMediaId: string | null;
   status: ItemStatus;
   sessions: ItemSession[];
 };
@@ -70,7 +73,7 @@ export type ItemSummary = {
 };
 
 /** Item completo para o formulário de edição. */
-export type ItemDetail = { id: string } & ItemWrite;
+export type ItemDetail = { id: string; cover: ImageRef | null } & ItemWrite;
 
 export const ITEM_LIMITS = {
   title: 100,
@@ -94,6 +97,7 @@ export const EMPTY_ITEM: ItemInput = {
   capacity: null,
   showInStandby: false,
   theme: "ocean",
+  coverMediaId: null,
   status: "draft",
   sessions: [],
 };
@@ -189,6 +193,7 @@ export function validateItem(input: ItemInput, timeZone: string): Result<ItemWri
     capacity: input.capacity,
     showInStandby: Boolean(input.showInStandby),
     theme: input.theme,
+    coverMediaId: input.coverMediaId ?? null,
     status: input.status,
     sessions,
   });

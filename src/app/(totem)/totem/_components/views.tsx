@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { Leader, PageSection, PixOption, QrLink, Service, Testimony } from "@/modules/kiosk/domain/snapshot";
 
 import { Empty } from "./empty";
+import { FramedImage } from "./kiosk-image";
 import { WEEKDAYS, formatTime, initials, isHappeningNow, zonedNow } from "./format";
 import { LinkIcon } from "@/shared/ui/icons";
 
@@ -109,7 +110,7 @@ export function PeopleView({ people }: { people: Leader[] }) {
         <li key={person.id} className={`${card} animate-rise text-center`} style={rise(index)}>
           {person.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- imagem já comprimida no envio; dispensa a otimização da hospedagem
-            <img src={person.photoUrl} alt="" className="mx-auto size-28 rounded-full object-cover shadow-lg" />
+            <img src={person.photoUrl} alt="" draggable={false} className="mx-auto size-28 rounded-full object-cover object-[50%_25%] shadow-lg" />
           ) : (
             <span
               className={`mx-auto flex size-28 items-center justify-center rounded-full bg-linear-to-br ${AVATAR_GRADIENTS[index % AVATAR_GRADIENTS.length]} text-4xl font-extrabold text-white shadow-lg`}
@@ -149,21 +150,31 @@ export function ScheduleView({ services, timezone }: { services: Service[]; time
               .map((service) => {
                 const live = isHappeningNow(service, timezone);
                 return (
-                  <li key={service.id} className={`${card} flex items-center gap-6 ${live ? "ring-2 ring-accent-400" : ""}`}>
-                    <span className="flex min-w-28 flex-col items-center rounded-2xl bg-brand-500 px-4 py-4 text-white">
-                      <Clock3 className="size-6 opacity-80" aria-hidden="true" />
-                      <span className="mt-1 text-3xl font-extrabold">{formatTime(service.startTime)}</span>
-                    </span>
-                    <span className="min-w-0">
-                      {live ? <span className="mb-1 inline-block text-sm font-bold tracking-wider text-accent-600 uppercase">● Acontecendo agora</span> : null}
-                      <span className="block text-2xl font-bold text-brand-900">{service.title}</span>
-                      {service.description ? <span className="mt-1 block text-lg text-muted">{service.description}</span> : null}
-                      {service.location ? (
-                        <span className="mt-2 flex items-center gap-1.5 text-base font-semibold text-brand-600">
-                          <MapPin className="size-4" aria-hidden="true" /> {service.location}
-                        </span>
-                      ) : null}
-                    </span>
+                  <li key={service.id} className={`${card} ${service.cover ? "space-y-5 p-5!" : ""} ${live ? "ring-2 ring-accent-400" : ""}`}>
+                    {service.cover ? (
+                      <FramedImage
+                        image={service.cover}
+                        aspect={16 / 9}
+                        backdrop="bg-linear-to-br from-brand-900 via-brand-700 to-brand-500"
+                        className="rounded-2xl"
+                      />
+                    ) : null}
+                    <div className="flex items-center gap-6">
+                      <span className="flex min-w-28 flex-col items-center rounded-2xl bg-brand-500 px-4 py-4 text-white">
+                        <Clock3 className="size-6 opacity-80" aria-hidden="true" />
+                        <span className="mt-1 text-3xl font-extrabold">{formatTime(service.startTime)}</span>
+                      </span>
+                      <span className="min-w-0">
+                        {live ? <span className="mb-1 inline-block text-sm font-bold tracking-wider text-accent-600 uppercase">● Acontecendo agora</span> : null}
+                        <span className="block text-2xl font-bold text-brand-900">{service.title}</span>
+                        {service.description ? <span className="mt-1 block text-lg text-muted">{service.description}</span> : null}
+                        {service.location ? (
+                          <span className="mt-2 flex items-center gap-1.5 text-base font-semibold text-brand-600">
+                            <MapPin className="size-4" aria-hidden="true" /> {service.location}
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
                   </li>
                 );
               })}

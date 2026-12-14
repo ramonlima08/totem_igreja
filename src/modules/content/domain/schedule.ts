@@ -2,6 +2,7 @@ import type { DomainError } from "@/shared/kernel/errors";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 import { ContentErrors } from "./errors";
+import type { ImageRef } from "./image-ref";
 
 /** Culto ou encontro fixo da semana (módulo do tipo "schedule"). */
 export type Schedule = {
@@ -16,9 +17,11 @@ export type Schedule = {
   description: string | null;
   /** Aparece no totem? */
   active: boolean;
+  /** Capa opcional; sem ela o totem mostra o card colorido. */
+  cover: ImageRef | null;
 };
 
-export type ScheduleInput = Omit<Schedule, "id">;
+export type ScheduleInput = Omit<Schedule, "id" | "cover"> & { coverMediaId: string | null };
 
 /** Módulo de horários da igreja (normalmente "Cultos"). */
 export type ScheduleModule = { id: string; title: string };
@@ -56,5 +59,14 @@ export function validateSchedule(input: ScheduleInput): Result<ScheduleInput, Do
     return err(ContentErrors.tooLong("description", SCHEDULE_LIMITS.description));
   }
 
-  return ok({ title, weekday: input.weekday, startTime: input.startTime, endTime, location, description, active: Boolean(input.active) });
+  return ok({
+    title,
+    weekday: input.weekday,
+    startTime: input.startTime,
+    endTime,
+    location,
+    description,
+    active: Boolean(input.active),
+    coverMediaId: input.coverMediaId ?? null,
+  });
 }

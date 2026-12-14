@@ -51,6 +51,7 @@ export function KioskApp({ snapshot }: { snapshot: KioskSnapshot }) {
   return (
     <div
       className="kiosk fixed inset-0 overflow-hidden bg-surface text-ink"
+      data-orientation={snapshot.tenant.orientation}
       onPointerDown={resetIdle}
       onKeyDown={resetIdle}
       onContextMenu={(event) => event.preventDefault()}

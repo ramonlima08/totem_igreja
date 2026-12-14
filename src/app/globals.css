@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Orientação escolhida pela igreja (data-orientation na raiz do totem). */
+@custom-variant horizontal (&:where([data-orientation="landscape"], [data-orientation="landscape"] *));
+@custom-variant vertical (&:where([data-orientation="portrait"], [data-orientation="portrait"] *));
+
 /*
  * Tokens de design. Padrão: identidade visual da ADVEC
  * (azul petróleo #097FA2, azul profundo #1F4759, dourado #D9A441 / #F0C46A).

@@ -1,4 +1,5 @@
 import type { EventTheme } from "@/shared/kernel/event-themes";
+import type { KioskOrientation } from "@/shared/kernel/kiosk-orientation";
 import type { FormSchema, ModuleTypeKey } from "@/shared/kernel/module-types";
 
 import type { SubmissionKind } from "./submission";
@@ -9,11 +10,18 @@ import type { SubmissionKind } from "./submission";
  * Datas em ISO 8601; o totem formata no fuso da igreja.
  */
 export type KioskSnapshot = {
-  tenant: { id: string; slug: string; name: string; timezone: string };
+  tenant: { id: string; slug: string; name: string; timezone: string; orientation: KioskOrientation };
   generatedAt: string;
   contentVersion: number;
   modules: KioskModule[];
+  /** Artes da tela de descanso, na ordem escolhida pela igreja. */
+  standby: StandbyArt[];
 };
+
+/** Imagem com o tamanho real: o totem decide se preenche o espaço ou mostra inteira. */
+export type KioskImage = { url: string; width: number; height: number };
+
+export type StandbyArt = { id: string; title: string; durationS: number; image: KioskImage };
 
 export type { EventTheme } from "@/shared/kernel/event-themes";
 
@@ -46,6 +54,7 @@ export type Service = {
   endTime: string | null;
   location: string | null;
   description: string | null;
+  cover: KioskImage | null;
 };
 
 export type ItemSession = { weekday: number | null; startsOn: string | null; startTime: string; room: string | null };
@@ -64,6 +73,8 @@ export type KioskItem = {
   formSchema: FormSchema | null;
   showInStandby: boolean;
   theme: EventTheme;
+  /** Capa opcional; sem ela o totem usa o card colorido do tema. */
+  cover: KioskImage | null;
   sessions: ItemSession[];
 };
 

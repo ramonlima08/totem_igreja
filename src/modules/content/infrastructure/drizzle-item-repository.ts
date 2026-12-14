@@ -2,7 +2,7 @@ import { and, asc, count, eq, inArray, max, sql } from "drizzle-orm";
 
 import type { RunInContext, Transaction } from "@/db/context";
 import { PG_FOREIGN_KEY_VIOLATION, pgErrorCode } from "@/db/errors";
-import { itemSessions, items, submissions, tenantModules } from "@/db/schema";
+import { itemSessions, items, media, submissions, tenantModules } from "@/db/schema";
 import { isEventTheme } from "@/shared/kernel/event-themes";
 
 import type { ItemDetail, ItemSession, ItemStatus, ItemSummary, ItemWrite } from "../domain/item";
@@ -19,7 +19,10 @@ const themeOf = (extra: Record<string, unknown>) => (isEventTheme(extra.theme) ?
 const moduleColumns = { id: tenantModules.id, slug: tenantModules.slug, title: tenantModules.title };
 
 export class DrizzleItemRepository implements ItemRepository {
-  constructor(private readonly run: RunInContext) {}
+  constructor(
+    private readonly run: RunInContext,
+    private readonly mediaUrl: (storageKey: string) => string,
+  ) {}
 
   listModules(scope: ContentScope): Promise<ContentModule[]> {
     return this.run(scope, (tx) =>
@@ -106,6 +109,13 @@ export class DrizzleItemRepository implements ItemRepository {
         .where(and(eq(items.tenantId, scope.tenantId), eq(items.tenantModuleId, moduleId), eq(items.id, id)))
         .limit(1);
       if (!row) return null;
+      const [cover] = row.coverMediaId
+        ? await tx
+            .select({ id: media.id, storageKey: media.storageKey })
+            .from(media)
+            .where(and(eq(media.tenantId, scope.tenantId), eq(media.id, row.coverMediaId)))
+            .limit(1)
+        : [];
       const sessions = await tx
         .select()
         .from(itemSessions)
@@ -124,6 +134,8 @@ export class DrizzleItemRepository implements ItemRepository {
         capacity: row.capacity,
         showInStandby: row.showInStandby,
         theme: themeOf(row.extra),
+        coverMediaId: row.coverMediaId,
+        cover: cover ? { id: cover.id, url: this.mediaUrl(cover.storageKey) } : null,
         status: row.status,
         sessions: sessions.map((session) => ({
           weekday: session.weekday,

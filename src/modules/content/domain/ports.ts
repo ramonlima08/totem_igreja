@@ -5,6 +5,8 @@ import type { MenuModule, MenuModulePatch } from "./menu";
 import type { PageModule, PageSection } from "./page";
 import type { PixKey, PixKeyInput, QrLink, QrLinkInput } from "./qrcodes";
 import type { Schedule, ScheduleInput, ScheduleModule } from "./schedule";
+import type { StandbySlide, StandbySlideInput } from "./standby";
+import type { KioskOrientation } from "@/shared/kernel/kiosk-orientation";
 import type { ContentScope } from "./scope";
 
 /** Módulo de conteúdo da igreja (o "dono" de uma lista de cultos, itens…). */
@@ -100,4 +102,17 @@ export interface QrRepository {
   remove(scope: ContentScope, moduleId: string, entity: QrEntity, id: string): Promise<boolean>;
   /** Grava a ordem de uma das listas (ids na ordem desejada). */
   reorder(scope: ContentScope, moduleId: string, entity: QrEntity, orderedIds: string[]): Promise<void>;
+}
+
+export interface StandbyRepository {
+  /** Orientação escolhida pela igreja (padrão: horizontal). */
+  getOrientation(scope: ContentScope): Promise<KioskOrientation>;
+  setOrientation(scope: ContentScope, orientation: KioskOrientation): Promise<void>;
+  /** Artes na ordem do totem. */
+  list(scope: ContentScope): Promise<StandbySlide[]>;
+  create(scope: ContentScope, input: StandbySlideInput): Promise<string>;
+  /** false se a arte não existe nessa igreja. */
+  update(scope: ContentScope, id: string, input: StandbySlideInput): Promise<boolean>;
+  remove(scope: ContentScope, id: string): Promise<boolean>;
+  reorder(scope: ContentScope, orderedIds: string[]): Promise<void>;
 }

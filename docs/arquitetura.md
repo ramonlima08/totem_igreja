@@ -199,7 +199,19 @@ drizzle/                # migrations SQL versionadas
   servido por `app/media/[...key]`). O banco guarda só `storage_key`; o endereço público sai de
   `mediaUrl(storage_key)`, injetado nas composition roots de `content` e `kiosk`. Chave:
   `<tenant_id>/<uuid>.webp`, conteúdo imutável (cache de 1 ano). Campo reutilizável: `ImageField`.
-  Primeiro uso: foto da liderança. Arquivos órfãos (enviados e não salvos) ainda não são limpos.
+  Usos (todos opcionais; sem imagem o totem mostra o card colorido de sempre): foto da liderança,
+  capa de item (`items.cover_media_id`: eventos, ministérios…), capa de culto
+  (`schedules.cover_media_id`) e artes da tela de descanso (`standby_slides`, página `/descanso`).
+  Arquivos órfãos (enviados e não salvos) ainda não são limpos.
+- **Formato do totem**: `kiosk_settings.orientation` (`landscape` | `portrait`, uma linha por igreja,
+  RLS por tenant; `tenants` só a plataforma escreve). A igreja escolhe em "Tela de descanso". O snapshot
+  leva `tenant.orientation`; o `KioskApp` põe `data-orientation` na raiz e as telas usam as variantes
+  Tailwind `horizontal:` / `vertical:` (`globals.css`). O snapshot traz largura e altura de cada imagem
+  (`KioskImage`) e `kiosk-image.tsx` decide o encaixe: se a proporção da imagem difere até 1,25× da do
+  espaço, preenche (`cover`); senão aparece inteira (`contain`) sobre o degradê do tema. Na tela de
+  descanso, arte só preenche com formato quase igual ao da tela (1,04×) para não cortar texto; capa de
+  evento/culto com outro formato divide a tela com o texto (lado a lado na horizontal, em cima na
+  vertical). Slides do descanso: boas-vindas → próximo culto → eventos em destaque → artes.
 - **Equipe** (módulo `team`, `/equipe`): responsável, administradores e plataforma gerenciam
   (`canManageTeam`); administradores só são alterados pelo responsável ou pela plataforma
   (`canManageMemberRole`); ninguém altera o próprio acesso. Adicionar por e-mail: conta existente

@@ -23,6 +23,7 @@ const itemSchema = z.object({
   capacity: z.number().int().nullable(),
   showInStandby: z.boolean(),
   theme: z.enum(EVENT_THEMES),
+  coverMediaId: z.uuid().nullable(),
   status: z.enum(["draft", "published", "archived"]),
   sessions: z
     .array(

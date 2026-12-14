@@ -46,7 +46,8 @@ igreja escolhendo e configurando os seus módulos.
 ```
 
 1. **No totem** — o tablet abre `https://<seu-dominio>/totem/<slug-da-igreja>` em modo quiosque.
-   Parado, ele mostra a **tela de descanso** (relógio, próximo culto e eventos em destaque). Ao
+   Parado, ele mostra a **tela de descanso** (relógio, próximo culto, eventos em destaque e artes
+   da igreja). O totem pode ser **horizontal ou vertical** — a igreja escolhe no painel. Ao
    toque, abre o **menu** com os módulos da igreja. Sem toque por 60 s, volta ao descanso.
 2. **Inscrições e contatos** — formulários do totem (visitante, evento, batismo, grupo de vida,
    pedido de oração…) chegam na **caixa de entrada** da igreja.
@@ -337,7 +338,9 @@ do arquivo (tabela `media`); uma foto de celular de 3–8 MB vira ~200–400 KB.
 - [x] Grupos de vida no painel (bairro, endereço, dia, horário, público, anfitrião)
 - [x] Liderança e páginas (Nossa igreja, Fale conosco) no painel
 - [x] Pix e redes sociais no painel
-- [ ] Envio de fotos (líderes, eventos, grupos)
+- [x] Imagens opcionais: líderes, capas de eventos, ministérios e cultos, artes do descanso
+- [x] Totem horizontal ou vertical (escolha da igreja)
+- [ ] Fotos de grupos de vida e blocos de imagem das páginas
 - [x] Caixa de entrada: filtros, busca, situação, inscrição, anotações, histórico e planilha CSV
 - [x] Equipe: adicionar administradores e editores (senha provisória) e permissões por módulo
 - [ ] Caixa de entrada no painel

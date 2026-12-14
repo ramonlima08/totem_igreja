@@ -19,6 +19,14 @@ import { makeGetPage, makeListPageModules, makeSavePage } from "./application/pa
 import { makeDeleteQrEntry, makeGetQrBoard, makeListQrModules, makeMoveQrEntry, makeSavePixKey, makeSaveQrLink } from "./application/qrcodes";
 import { makeDeleteItem, makeSaveItem, makeSetItemStatus } from "./application/save-item";
 import { makeSaveSchedule } from "./application/save-schedule";
+import {
+  makeDeleteStandbySlide,
+  makeGetKioskOrientation,
+  makeGetStandbyBoard,
+  makeMoveStandbySlide,
+  makeSaveStandbySlide,
+  makeSetKioskOrientation,
+} from "./application/standby";
 import { makeUpdateMenuModule } from "./application/update-menu-module";
 import { DrizzleItemRepository } from "./infrastructure/drizzle-item-repository";
 import { DrizzleLeaderRepository } from "./infrastructure/drizzle-leader-repository";
@@ -28,17 +36,19 @@ import { DrizzlePageRepository } from "./infrastructure/drizzle-page-repository"
 import { DrizzleQrRepository } from "./infrastructure/drizzle-qr-repository";
 import { DrizzleModulePermissions } from "./infrastructure/drizzle-module-permissions";
 import { DrizzleScheduleRepository } from "./infrastructure/drizzle-schedule-repository";
+import { DrizzleStandbyRepository } from "./infrastructure/drizzle-standby-repository";
 
 /** Casos de uso do conteúdo da igreja (o que o totem mostra). */
 export function composeContent(run: RunInContext, mediaUrl: (storageKey: string) => string) {
   const menu = new DrizzleMenuRepository(run);
-  const schedules = new DrizzleScheduleRepository(run);
-  const items = new DrizzleItemRepository(run);
+  const schedules = new DrizzleScheduleRepository(run, mediaUrl);
+  const items = new DrizzleItemRepository(run, mediaUrl);
   const groups = new DrizzleLifeGroupRepository(run);
   const leaders = new DrizzleLeaderRepository(run, mediaUrl);
   const pages = new DrizzlePageRepository(run);
   const qr = new DrizzleQrRepository(run);
   const permissions = new DrizzleModulePermissions(run);
+  const standby = new DrizzleStandbyRepository(run, mediaUrl);
 
   return {
     listMenu: makeListMenu({ menu }),
@@ -72,5 +82,11 @@ export function composeContent(run: RunInContext, mediaUrl: (storageKey: string)
     savePixKey: makeSavePixKey({ qr, permissions }),
     deleteQrEntry: makeDeleteQrEntry({ qr, permissions }),
     moveQrEntry: makeMoveQrEntry({ qr, permissions }),
+    getStandbyBoard: makeGetStandbyBoard({ standby }),
+    getKioskOrientation: makeGetKioskOrientation({ standby }),
+    setKioskOrientation: makeSetKioskOrientation({ standby }),
+    saveStandbySlide: makeSaveStandbySlide({ standby }),
+    deleteStandbySlide: makeDeleteStandbySlide({ standby }),
+    moveStandbySlide: makeMoveStandbySlide({ standby }),
   };
 }

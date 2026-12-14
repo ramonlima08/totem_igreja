@@ -64,6 +64,8 @@ const contactData = Object.fromEntries(
 );
 
 export const ADVEC_NITEROI: ChurchContent = {
+  // Totem da ADVEC Niterói fica deitado.
+  orientation: "landscape",
   moduleTitles: {
     "grupos-de-vida": { title: "Grupos de Vida Vitoriosa", subtitle: "Encontre um perto de você" },
   },

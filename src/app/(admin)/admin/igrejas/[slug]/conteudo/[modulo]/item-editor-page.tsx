@@ -23,6 +23,7 @@ function toInput(item: ItemDetail, timeZone: string): ItemInput {
     capacity: item.capacity,
     showInStandby: item.showInStandby,
     theme: item.theme,
+    coverMediaId: item.coverMediaId,
     status: item.status,
     sessions: item.sessions,
   };
@@ -44,6 +45,7 @@ export async function ItemEditorPage({ slug, moduleSlug, id }: { slug: string; m
         moduleTitle={editor.module.title}
         id={editor.item?.id ?? null}
         initial={editor.item ? toInput(editor.item, access.tenant.timezone) : EMPTY_ITEM}
+        initialCover={editor.item?.cover ?? null}
         canEdit={editor.canEdit}
       />
     </>

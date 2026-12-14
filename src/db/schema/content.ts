@@ -50,6 +50,8 @@ export const qrLinkKind = pgEnum("qr_link_kind", [
   "other",
 ]);
 export const pixKeyType = pgEnum("pix_key_type", ["cpf", "cnpj", "email", "phone", "random"]);
+/** Como a tela do totem fica montada: deitada (horizontal) ou em pé (vertical). */
+export const kioskOrientation = pgEnum("kiosk_orientation", ["landscape", "portrait"]);
 
 // ---------------------------------------------------------------- helpers
 
@@ -191,12 +193,15 @@ export const schedules = pgTable(
     endTime: time("end_time"),
     location: text("location"),
     description: text("description"),
+    /** Capa opcional; sem ela o totem mostra o card colorido. */
+    coverMediaId: uuid("cover_media_id"),
     position: integer("position").notNull().default(0),
     active: boolean("active").notNull().default(true),
     ...timestamps,
   },
   (table) => [
     moduleFk("schedules_module_fk", table),
+    mediaFk("schedules_cover_fk", table.tenantId, table.coverMediaId),
     index("schedules_module_weekday_idx").on(
       table.tenantId,
       table.tenantModuleId,
@@ -462,3 +467,17 @@ export const standbySlides = pgTable(
     publishWindowCheck("standby_slides_publish_window", table.publishFrom, table.publishUntil),
   ],
 );
+
+// ---------------------------------------------------------------- ajustes do totem
+
+/**
+ * Ajustes do totem que a própria igreja decide (a tabela tenants só a plataforma altera).
+ * Sem linha = valores padrão (horizontal).
+ */
+export const kioskSettings = pgTable("kiosk_settings", {
+  tenantId: uuid("tenant_id")
+    .primaryKey()
+    .references(() => tenants.id, { onDelete: "cascade" }),
+  orientation: kioskOrientation("orientation").notNull().default("landscape"),
+  ...timestamps,
+});

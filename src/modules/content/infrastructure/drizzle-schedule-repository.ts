@@ -1,7 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
 
 import type { RunInContext } from "@/db/context";
-import { schedules, tenantModules } from "@/db/schema";
+import { media, schedules, tenantModules } from "@/db/schema";
 
 import type { ScheduleRepository } from "../domain/ports";
 import type { ContentScope } from "../domain/scope";
@@ -11,7 +11,10 @@ import type { Schedule, ScheduleInput, ScheduleModule } from "../domain/schedule
 const hhmm = (time: string | null) => (time ? time.slice(0, 5) : null);
 
 export class DrizzleScheduleRepository implements ScheduleRepository {
-  constructor(private readonly run: RunInContext) {}
+  constructor(
+    private readonly run: RunInContext,
+    private readonly mediaUrl: (storageKey: string) => string,
+  ) {}
 
   async findModule(scope: ContentScope): Promise<ScheduleModule | null> {
     const [row] = await this.run(scope, (tx) =>
@@ -37,12 +40,20 @@ export class DrizzleScheduleRepository implements ScheduleRepository {
           location: schedules.location,
           description: schedules.description,
           active: schedules.active,
+          coverId: media.id,
+          coverKey: media.storageKey,
         })
         .from(schedules)
+        .leftJoin(media, and(eq(media.tenantId, schedules.tenantId), eq(media.id, schedules.coverMediaId)))
         .where(and(eq(schedules.tenantId, scope.tenantId), eq(schedules.tenantModuleId, moduleId)))
         .orderBy(asc(schedules.weekday), asc(schedules.startTime), asc(schedules.title)),
     );
-    return rows.map((row) => ({ ...row, startTime: hhmm(row.startTime)!, endTime: hhmm(row.endTime) }));
+    return rows.map(({ coverId, coverKey, ...row }) => ({
+      ...row,
+      startTime: hhmm(row.startTime)!,
+      endTime: hhmm(row.endTime),
+      cover: coverId && coverKey ? { id: coverId, url: this.mediaUrl(coverKey) } : null,
+    }));
   }
 
   async create(scope: ContentScope, moduleId: string, input: ScheduleInput): Promise<string> {

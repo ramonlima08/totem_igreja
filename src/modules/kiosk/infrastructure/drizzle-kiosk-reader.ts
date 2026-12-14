@@ -5,6 +5,7 @@ import type { RunInContext, Transaction } from "@/db/context";
 import {
   itemSessions,
   items,
+  kioskSettings,
   lifeGroups,
   media,
   neighborhoods,
@@ -13,14 +14,16 @@ import {
   pixKeys,
   qrLinks,
   schedules,
+  standbySlides,
   tenantModules,
   tenants,
   testimonies,
 } from "@/db/schema";
 import { isEventTheme } from "@/shared/kernel/event-themes";
+import { DEFAULT_KIOSK_ORIENTATION } from "@/shared/kernel/kiosk-orientation";
 
 import type { KioskReader, KioskTenant, RawModule, RawSnapshot, SubmissionTarget } from "../domain/ports";
-import type { KioskItem } from "../domain/snapshot";
+import type { KioskImage, KioskItem } from "../domain/snapshot";
 import type { SubmissionKind } from "../domain/submission";
 
 
@@ -39,6 +42,9 @@ function isLive(
     or(isNull(columns.publishUntil), gt(columns.publishUntil, now)),
   ) as SQL;
 }
+
+/** Colunas da imagem num JOIN com media. */
+const imageColumns = { imageKey: media.storageKey, imageWidth: media.width, imageHeight: media.height };
 
 function groupBy<T, K>(rows: T[], key: (row: T) => K): Map<K, T[]> {
   const map = new Map<K, T[]>();
@@ -83,6 +89,24 @@ export class DrizzleKioskReader implements KioskReader {
         .orderBy(asc(tenantModules.position));
 
       const content = await this.loadModuleContent(tx, tenant.id, now);
+      const [settings] = await tx
+        .select({ orientation: kioskSettings.orientation })
+        .from(kioskSettings)
+        .where(eq(kioskSettings.tenantId, tenant.id))
+        .limit(1);
+      const artRows = await tx
+        .select({ id: standbySlides.id, title: standbySlides.title, durationS: standbySlides.durationS, ...imageColumns })
+        .from(standbySlides)
+        .innerJoin(media, and(eq(media.tenantId, standbySlides.tenantId), eq(media.id, standbySlides.mediaId)))
+        .where(
+          and(
+            eq(standbySlides.tenantId, tenant.id),
+            eq(standbySlides.active, true),
+            or(isNull(standbySlides.publishFrom), lte(standbySlides.publishFrom, now)),
+            or(isNull(standbySlides.publishUntil), gt(standbySlides.publishUntil, now)),
+          ),
+        )
+        .orderBy(asc(standbySlides.position));
 
       const rawModules: RawModule[] = modules.map((module) => {
         const base = {
@@ -116,7 +140,14 @@ export class DrizzleKioskReader implements KioskReader {
       });
 
       return {
-        tenant: { id: tenant.id, slug: tenant.slug, name: tenant.name, timezone: tenant.timezone },
+        tenant: {
+          id: tenant.id,
+          slug: tenant.slug,
+          name: tenant.name,
+          timezone: tenant.timezone,
+          orientation: settings?.orientation ?? DEFAULT_KIOSK_ORIENTATION,
+        },
+        standby: artRows.map((row) => ({ id: row.id, title: row.title, durationS: row.durationS, image: this.image(row)! })),
         contentVersion: tenant.contentVersion,
         modules: rawModules,
       };
@@ -145,15 +176,17 @@ export class DrizzleKioskReader implements KioskReader {
       .orderBy(asc(people.position));
 
     const serviceRows = await tx
-      .select()
+      .select({ service: schedules, ...imageColumns })
       .from(schedules)
+      .leftJoin(media, and(eq(media.tenantId, schedules.tenantId), eq(media.id, schedules.coverMediaId)))
       .where(and(eq(schedules.tenantId, tenantId), eq(schedules.active, true)))
       .orderBy(asc(schedules.weekday), asc(schedules.startTime));
 
     // Itens sem data ou que ainda não terminaram.
     const itemRows = await tx
-      .select()
+      .select({ item: items, ...imageColumns })
       .from(items)
+      .leftJoin(media, and(eq(media.tenantId, items.tenantId), eq(media.id, items.coverMediaId)))
       .where(
         and(
           eq(items.tenantId, tenantId),
@@ -171,7 +204,7 @@ export class DrizzleKioskReader implements KioskReader {
       ? await tx
           .select()
           .from(itemSessions)
-          .where(and(eq(itemSessions.tenantId, tenantId), inArray(itemSessions.itemId, itemRows.map((item) => item.id))))
+          .where(and(eq(itemSessions.tenantId, tenantId), inArray(itemSessions.itemId, itemRows.map((row) => row.item.id))))
           .orderBy(asc(itemSessions.weekday), asc(itemSessions.startTime))
       : [];
     const sessionsByItem = groupBy(sessionRows, (session) => session.itemId);
@@ -219,17 +252,22 @@ export class DrizzleKioskReader implements KioskReader {
         bio: row.bio,
         photoUrl: row.photoKey ? this.mediaUrl(row.photoKey) : null,
       })),
-      services: byModule(serviceRows, (row) => ({
-        id: row.id,
-        title: row.title,
-        weekday: row.weekday,
-        startTime: hhmm(row.startTime)!,
-        endTime: hhmm(row.endTime),
-        location: row.location,
-        description: row.description,
-      })),
-      items: byModule(itemRows, (row): KioskItem => {
-        return {
+      services: byModule(
+        serviceRows.map(({ service, ...image }) => ({ ...service, cover: this.image(image) })),
+        (row) => ({
+          id: row.id,
+          title: row.title,
+          weekday: row.weekday,
+          startTime: hhmm(row.startTime)!,
+          endTime: hhmm(row.endTime),
+          location: row.location,
+          description: row.description,
+          cover: row.cover,
+        }),
+      ),
+      items: byModule(
+        itemRows.map(({ item, ...image }) => ({ ...item, cover: this.image(image) })),
+        (row): KioskItem => ({
           id: row.id,
           title: row.title,
           summary: row.summary,
@@ -243,14 +281,15 @@ export class DrizzleKioskReader implements KioskReader {
           formSchema: row.formSchema,
           showInStandby: row.showInStandby,
           theme: isEventTheme(row.extra.theme) ? row.extra.theme : "ocean",
+          cover: row.cover,
           sessions: (sessionsByItem.get(row.id) ?? []).map((session) => ({
             weekday: session.weekday,
             startsOn: session.startsOn,
             startTime: hhmm(session.startTime)!,
             room: session.room,
           })),
-        };
-      }),
+        }),
+      ),
       groups: byModule(
         groupRows.map((row) => ({ ...row.group, neighborhood: row.neighborhood })),
         (row) => ({
@@ -276,6 +315,12 @@ export class DrizzleKioskReader implements KioskReader {
         receiverCity: row.receiverCity,
       })),
     };
+  }
+
+  /** Imagem de um LEFT JOIN com media; null quando não há. */
+  private image(row: { imageKey: string | null; imageWidth: number | null; imageHeight: number | null }): KioskImage | null {
+    if (!row.imageKey) return null;
+    return { url: this.mediaUrl(row.imageKey), width: row.imageWidth ?? 0, height: row.imageHeight ?? 0 };
   }
 
   findSubmissionTarget(tenantId: string, moduleId: string, itemId?: string): Promise<SubmissionTarget | null> {

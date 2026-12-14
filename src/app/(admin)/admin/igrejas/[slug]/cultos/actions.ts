@@ -16,6 +16,7 @@ const scheduleSchema = z.object({
   location: z.string().max(200).nullable(),
   description: z.string().max(400).nullable(),
   active: z.boolean(),
+  coverMediaId: z.uuid().nullable(),
 });
 
 const idSchema = z.uuid();

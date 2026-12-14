@@ -17,13 +17,19 @@ type Props = {
   onChange: (value: ImageValue) => void;
   /** Formato da prévia: foto de pessoa (redonda) ou capa (retangular). */
   shape?: "circle" | "wide";
+  /** Orientação sobre o formato ideal; o padrão só fala dos tipos aceitos. */
+  hint?: string;
+  /** Mostra "(opcional)" ao lado do rótulo. */
+  optional?: boolean;
   disabled?: boolean;
 };
+
+const DEFAULT_HINT = "JPG, PNG ou WebP. A foto é reduzida automaticamente para o totem.";
 
 const MEGABYTE = 1024 * 1024;
 
 /** Escolher, enviar, trocar e remover uma imagem. O envio acontece na hora; o formulário salva só o id. */
-export function ImageField({ slug, label, value, onChange, shape = "wide", disabled }: Props) {
+export function ImageField({ slug, label, value, onChange, shape = "wide", hint = DEFAULT_HINT, optional = true, disabled }: Props) {
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
@@ -45,19 +51,21 @@ export function ImageField({ slug, label, value, onChange, shape = "wide", disab
     });
   }
 
-  const preview = shape === "circle" ? "size-24 rounded-full" : "aspect-video w-full max-w-sm rounded-xl";
+  // Capa: mostra a imagem inteira (horizontal ou vertical), como ela chega ao totem.
+  const preview = shape === "circle" ? "size-24 rounded-full" : "aspect-video w-full max-w-sm rounded-xl bg-brand-950";
+  const fit = shape === "circle" ? "object-cover" : "object-contain";
   const busy = pending || disabled;
 
   return (
     <div className="space-y-2 text-sm font-semibold text-brand-900">
       <label htmlFor={inputId}>
-        {label} <span className="font-normal text-muted">(opcional)</span>
+        {label} {optional ? <span className="font-normal text-muted">(opcional)</span> : null}
       </label>
       <div className="flex flex-wrap items-center gap-4">
         <div className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-brand-50 text-brand-400 ring-1 ring-brand-100 ${preview}`}>
           {value ? (
             // eslint-disable-next-line @next/next/no-img-element -- imagem já comprimida no envio; dispensa a otimização da hospedagem
-            <img src={value.url} alt="" className="size-full object-cover" />
+            <img src={value.url} alt="" className={`size-full ${fit}`} />
           ) : (
             <ImagePlus className="size-8" aria-hidden="true" />
           )}
@@ -102,7 +110,7 @@ export function ImageField({ slug, label, value, onChange, shape = "wide", disab
           if (file) upload(file);
         }}
       />
-      <p className="font-normal text-muted">JPG, PNG ou WebP. A foto é reduzida automaticamente para o totem.</p>
+      <p className="font-normal text-muted">{hint}</p>
       {error ? (
         <p role="alert" className="font-medium text-red-600">
           {error}
