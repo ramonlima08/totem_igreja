@@ -7,9 +7,19 @@ import type { LeaderBoard } from "@/modules/content/application/leaders";
 import { LEADER_LIMITS, type Leader, type LeaderInput } from "@/modules/content/domain/leader";
 import { Button } from "@/shared/ui/button";
 
+import { ImageField, type ImageValue } from "../_media/image-field";
+
 import { deleteLeaderAction, moveLeaderAction, saveLeaderAction, type LeaderActionResult } from "./actions";
 
-type Editing = { id: string | null; initial: LeaderInput } | null;
+type Editing = { id: string | null; initial: LeaderInput; photo: ImageValue } | null;
+
+const inputOf = (leader: Leader): LeaderInput => ({
+  name: leader.name,
+  roleTitle: leader.roleTitle,
+  bio: leader.bio,
+  active: leader.active,
+  photoMediaId: leader.photo?.id ?? null,
+});
 
 export function LeaderManager({ slug, board }: { slug: string; board: LeaderBoard }) {
   const { leaders, canEdit } = board;
@@ -23,12 +33,19 @@ export function LeaderManager({ slug, board }: { slug: string; board: LeaderBoar
         </p>
       ) : null}
       {canEdit && !editing ? (
-        <Button onClick={() => setEditing({ id: null, initial: { name: "", roleTitle: null, bio: null, active: true } })}>
+        <Button onClick={() => setEditing({ id: null, initial: { name: "", roleTitle: null, bio: null, active: true, photoMediaId: null }, photo: null })}>
           <Plus className="size-4" aria-hidden="true" /> Adicionar pessoa
         </Button>
       ) : null}
       {editing ? (
-        <LeaderForm key={editing.id ?? "novo"} slug={slug} id={editing.id} initial={editing.initial} onDone={() => setEditing(null)} />
+        <LeaderForm
+          key={editing.id ?? "novo"}
+          slug={slug}
+          id={editing.id}
+          initial={editing.initial}
+          initialPhoto={editing.photo}
+          onDone={() => setEditing(null)}
+        />
       ) : null}
 
       {leaders.length === 0 ? (
@@ -44,7 +61,7 @@ export function LeaderManager({ slug, board }: { slug: string; board: LeaderBoar
               last={index === leaders.length - 1}
               canEdit={canEdit}
               onEdit={() => {
-                setEditing({ id: leader.id, initial: { name: leader.name, roleTitle: leader.roleTitle, bio: leader.bio, active: leader.active } });
+                setEditing({ id: leader.id, initial: inputOf(leader), photo: leader.photo });
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
             />
@@ -96,9 +113,14 @@ function LeaderRow({
             </button>
           </div>
         ) : null}
-        <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-          <UserRound className="size-6" aria-hidden="true" />
-        </span>
+        {leader.photo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- imagem já comprimida no envio
+          <img src={leader.photo.url} alt="" className="size-12 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+            <UserRound className="size-6" aria-hidden="true" />
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <p className="font-bold text-brand-900">{leader.name}</p>
           {leader.roleTitle ? <p className="text-sm font-semibold text-accent-700">{leader.roleTitle}</p> : null}
@@ -136,7 +158,7 @@ function LeaderRow({
               variant="secondary"
               disabled={pending}
               onClick={() =>
-                run(() => saveLeaderAction(slug, leader.id, { name: leader.name, roleTitle: leader.roleTitle, bio: leader.bio, active: !leader.active }))
+                run(() => saveLeaderAction(slug, leader.id, { ...inputOf(leader), active: !leader.active }))
               }
             >
               {leader.active ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
@@ -157,8 +179,21 @@ function LeaderRow({
   );
 }
 
-function LeaderForm({ slug, id, initial, onDone }: { slug: string; id: string | null; initial: LeaderInput; onDone: () => void }) {
+function LeaderForm({
+  slug,
+  id,
+  initial,
+  initialPhoto,
+  onDone,
+}: {
+  slug: string;
+  id: string | null;
+  initial: LeaderInput;
+  initialPhoto: ImageValue;
+  onDone: () => void;
+}) {
   const [values, setValues] = useState<LeaderInput>(initial);
+  const [photo, setPhoto] = useState<ImageValue>(initialPhoto);
   const [error, setError] = useState<{ message: string; field?: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const set = <K extends keyof LeaderInput>(key: K, value: LeaderInput[K]) => setValues((current) => ({ ...current, [key]: value }));
@@ -173,7 +208,7 @@ function LeaderForm({ slug, id, initial, onDone }: { slug: string; id: string | 
     event.preventDefault();
     setError(null);
     startTransition(async () => {
-      const result = await saveLeaderAction(slug, id, values);
+      const result = await saveLeaderAction(slug, id, { ...values, photoMediaId: photo?.id ?? null });
       if (result.ok) onDone();
       else setError({ message: result.message, field: result.field });
     });
@@ -199,6 +234,9 @@ function LeaderForm({ slug, id, initial, onDone }: { slug: string; id: string | 
           />
           {fieldError("roleTitle")}
         </label>
+        <div className="sm:col-span-2">
+          <ImageField slug={slug} label="Foto" shape="circle" value={photo} onChange={setPhoto} disabled={pending} />
+        </div>
         <label className="space-y-1 text-sm font-semibold text-brand-900 sm:col-span-2">
           Mini bio <span className="font-normal text-muted">(opcional)</span>
           <textarea

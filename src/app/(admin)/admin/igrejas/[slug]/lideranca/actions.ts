@@ -13,6 +13,7 @@ const leaderSchema = z.object({
   roleTitle: z.string().max(400).nullable(),
   bio: z.string().max(3000).nullable(),
   active: z.boolean(),
+  photoMediaId: z.uuid().nullable(),
 });
 const idSchema = z.uuid();
 const INVALID: LeaderActionResult = { ok: false, message: "Confira os campos e tente de novo." };

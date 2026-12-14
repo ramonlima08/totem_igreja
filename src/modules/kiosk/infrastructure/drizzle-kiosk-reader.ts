@@ -6,6 +6,7 @@ import {
   itemSessions,
   items,
   lifeGroups,
+  media,
   neighborhoods,
   pageSections,
   people,
@@ -50,7 +51,10 @@ function groupBy<T, K>(rows: T[], key: (row: T) => K): Map<K, T[]> {
 }
 
 export class DrizzleKioskReader implements KioskReader {
-  constructor(private readonly run: RunInContext) {}
+  constructor(
+    private readonly run: RunInContext,
+    private readonly mediaUrl: (storageKey: string) => string,
+  ) {}
 
   findTenantBySlug(slug: string): Promise<KioskTenant | null> {
     // O totem ainda não sabe a igreja: busca em modo plataforma só por slug ativo.
@@ -127,8 +131,16 @@ export class DrizzleKioskReader implements KioskReader {
       .orderBy(asc(pageSections.position));
 
     const peopleRows = await tx
-      .select()
+      .select({
+        id: people.id,
+        tenantModuleId: people.tenantModuleId,
+        name: people.name,
+        roleTitle: people.roleTitle,
+        bio: people.bio,
+        photoKey: media.storageKey,
+      })
       .from(people)
+      .leftJoin(media, and(eq(media.tenantId, people.tenantId), eq(media.id, people.photoMediaId)))
       .where(and(eq(people.tenantId, tenantId), eq(people.active, true)))
       .orderBy(asc(people.position));
 
@@ -200,7 +212,13 @@ export class DrizzleKioskReader implements KioskReader {
 
     return {
       sections: byModule(sectionRows, (row) => ({ kind: row.kind, title: row.title, body: row.body, data: row.data })),
-      people: byModule(peopleRows, (row) => ({ id: row.id, name: row.name, roleTitle: row.roleTitle, bio: row.bio })),
+      people: byModule(peopleRows, (row) => ({
+        id: row.id,
+        name: row.name,
+        roleTitle: row.roleTitle,
+        bio: row.bio,
+        photoUrl: row.photoKey ? this.mediaUrl(row.photoKey) : null,
+      })),
       services: byModule(serviceRows, (row) => ({
         id: row.id,
         title: row.title,

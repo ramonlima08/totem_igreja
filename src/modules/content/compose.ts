@@ -30,12 +30,12 @@ import { DrizzleModulePermissions } from "./infrastructure/drizzle-module-permis
 import { DrizzleScheduleRepository } from "./infrastructure/drizzle-schedule-repository";
 
 /** Casos de uso do conteúdo da igreja (o que o totem mostra). */
-export function composeContent(run: RunInContext) {
+export function composeContent(run: RunInContext, mediaUrl: (storageKey: string) => string) {
   const menu = new DrizzleMenuRepository(run);
   const schedules = new DrizzleScheduleRepository(run);
   const items = new DrizzleItemRepository(run);
   const groups = new DrizzleLifeGroupRepository(run);
-  const leaders = new DrizzleLeaderRepository(run);
+  const leaders = new DrizzleLeaderRepository(run, mediaUrl);
   const pages = new DrizzlePageRepository(run);
   const qr = new DrizzleQrRepository(run);
   const permissions = new DrizzleModulePermissions(run);

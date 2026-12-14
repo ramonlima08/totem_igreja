@@ -22,6 +22,7 @@ igreja escolhendo e configurando os seus módulos.
 - [Rodando localmente](#rodando-localmente)
 - [Demonstração em um tablet](#demonstração-em-um-tablet)
 - [Deploy (Vercel)](#deploy-vercel)
+- [Imagens (Cloudflare R2)](#imagens-cloudflare-r2)
 - [Scripts](#scripts)
 - [Estrutura de pastas](#estrutura-de-pastas)
 - [Roadmap](#roadmap)
@@ -216,6 +217,7 @@ No **Fully Kiosk Browser**, use essa URL como *Start URL* e ative o modo quiosqu
    | `DATABASE_URL` | criada pela integração do banco |
    | `BETTER_AUTH_SECRET` | segredo aleatório **novo** (não reutilize o de desenvolvimento) |
    | `BETTER_AUTH_URL` | endereço público, ex.: `https://totem-igreja.vercel.app` |
+   | `S3_*` | storage das imagens (ver [Imagens](#imagens-cloudflare-r2)) |
 
 3. **Deploy.** A Vercel roda o script `vercel-build` (no lugar do `build`):
 
@@ -245,6 +247,32 @@ inscrições da igreja (a senha é mantida).
 
 > **RLS:** no banco da Vercel o usuário não é superuser, então as políticas de RLS valem de verdade
 > (as tabelas usam `FORCE ROW LEVEL SECURITY`). O fluxo acima foi testado nessas condições.
+
+---
+
+## Imagens (Cloudflare R2)
+
+As imagens enviadas no painel são reduzidas no navegador, comprimidas no servidor (WebP, lado maior
+até 1920 px, sem metadados) e gravadas num storage **compatível com S3**. O banco guarda só os dados
+do arquivo (tabela `media`); uma foto de celular de 3–8 MB vira ~200–400 KB.
+
+- **Desenvolvimento:** sem `S3_BUCKET`, os arquivos ficam em `.media/` e são servidos por `/media/...`.
+- **Produção (recomendado: Cloudflare R2):** 10 GB grátis e tráfego de saída sem custo.
+  1. No painel da Cloudflare, crie um bucket R2 e ative o acesso público (domínio próprio ou `r2.dev`).
+  2. Crie um token de API do R2 com permissão de leitura e escrita **só nesse bucket**.
+  3. Configure as variáveis:
+
+     | Variável | Valor |
+     |---|---|
+     | `S3_BUCKET` | nome do bucket |
+     | `S3_ENDPOINT` | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` |
+     | `S3_REGION` | `auto` |
+     | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | chaves do token |
+     | `S3_PUBLIC_URL` | domínio público do bucket, ex.: `https://midia.seudominio.com.br` |
+
+- **VPS:** funciona igual com MinIO (mesmas variáveis apontando para ele) ou com o disco do servidor
+  (sem `S3_BUCKET`, com `MEDIA_LOCAL_DIR` numa pasta persistente). Na Vercel o disco não serve: lá o
+  R2 é obrigatório.
 
 ---
 

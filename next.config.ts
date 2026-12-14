@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // O canto inferior esquerdo é do menu do usuário no painel.
   devIndicators: { position: "bottom-right" },
+  experimental: {
+    // Envio de imagens do painel: o navegador já reduz a foto (~1 MB); 4 MB é a trava do servidor
+    // e fica abaixo do limite de requisição da Vercel (4,5 MB).
+    serverActions: { bodySizeLimit: "4.4mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

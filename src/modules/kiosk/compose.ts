@@ -6,8 +6,8 @@ import { DrizzleKioskReader } from "./infrastructure/drizzle-kiosk-reader";
 import { DrizzleSubmissionWriter } from "./infrastructure/drizzle-submission-writer";
 import { QrCodeSvgRenderer } from "@/shared/infrastructure/qrcode-renderer";
 
-export function composeKiosk(run: RunInContext) {
-  const reader = new DrizzleKioskReader(run);
+export function composeKiosk(run: RunInContext, mediaUrl: (storageKey: string) => string) {
+  const reader = new DrizzleKioskReader(run, mediaUrl);
   return {
     findTenant: (slug: string) => reader.findTenantBySlug(slug),
     getSnapshot: makeGetKioskSnapshot({ reader, qr: new QrCodeSvgRenderer() }),

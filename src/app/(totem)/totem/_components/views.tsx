@@ -107,11 +107,16 @@ export function PeopleView({ people }: { people: Leader[] }) {
     <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {people.map((person, index) => (
         <li key={person.id} className={`${card} animate-rise text-center`} style={rise(index)}>
-          <span
-            className={`mx-auto flex size-28 items-center justify-center rounded-full bg-linear-to-br ${AVATAR_GRADIENTS[index % AVATAR_GRADIENTS.length]} text-4xl font-extrabold text-white shadow-lg`}
-          >
-            {initials(person.name)}
-          </span>
+          {person.photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- imagem já comprimida no envio; dispensa a otimização da hospedagem
+            <img src={person.photoUrl} alt="" className="mx-auto size-28 rounded-full object-cover shadow-lg" />
+          ) : (
+            <span
+              className={`mx-auto flex size-28 items-center justify-center rounded-full bg-linear-to-br ${AVATAR_GRADIENTS[index % AVATAR_GRADIENTS.length]} text-4xl font-extrabold text-white shadow-lg`}
+            >
+              {initials(person.name)}
+            </span>
+          )}
           <p className="mt-5 text-2xl font-bold text-brand-900">{person.name}</p>
           {person.roleTitle ? <p className="mt-1 text-lg font-semibold text-accent-600">{person.roleTitle}</p> : null}
           {person.bio ? <p className="mt-3 text-lg text-muted">{person.bio}</p> : null}

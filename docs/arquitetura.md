@@ -191,6 +191,15 @@ drizzle/                # migrations SQL versionadas
   cola" para conferir com o celular. O BR Code (`shared/kernel/pix.ts`) e o desenho do QR
   (`shared/infrastructure/qrcode-renderer.ts`) são compartilhados com o totem.
 - O menu lateral do painel agrupa os itens (Geral / Totem) com títulos (`NavItem` com `heading`).
+- **Imagens** (módulo `media`): o painel reduz a foto no navegador (até 2560 px, JPEG) e envia por
+  server action (`_media/actions.ts`, limite 4,4 MB no `next.config`); o caso de uso `uploadImage`
+  comprime com sharp (WebP, até 1920 px, gira pelo EXIF e tira metadados), reaproveita imagem igual
+  da mesma igreja (`sha256`) e grava em `media`. O arquivo vai para a porta `MediaStorage`:
+  `S3MediaStorage` (R2/MinIO/S3, escolhido por `S3_BUCKET`) ou `LocalDiskMediaStorage` (`.media/`,
+  servido por `app/media/[...key]`). O banco guarda só `storage_key`; o endereço público sai de
+  `mediaUrl(storage_key)`, injetado nas composition roots de `content` e `kiosk`. Chave:
+  `<tenant_id>/<uuid>.webp`, conteúdo imutável (cache de 1 ano). Campo reutilizável: `ImageField`.
+  Primeiro uso: foto da liderança. Arquivos órfãos (enviados e não salvos) ainda não são limpos.
 - **Equipe** (módulo `team`, `/equipe`): responsável, administradores e plataforma gerenciam
   (`canManageTeam`); administradores só são alterados pelo responsável ou pela plataforma
   (`canManageMemberRole`); ninguém altera o próprio acesso. Adicionar por e-mail: conta existente

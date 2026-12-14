@@ -36,7 +36,7 @@ export type PageSection = {
   data: Record<string, unknown>;
 };
 
-export type Leader = { id: string; name: string; roleTitle: string | null; bio: string | null };
+export type Leader = { id: string; name: string; roleTitle: string | null; bio: string | null; photoUrl: string | null };
 
 export type Service = {
   id: string;
