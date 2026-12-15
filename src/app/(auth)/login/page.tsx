@@ -6,7 +6,7 @@ import { BrandMark } from "@/shared/ui/brand-mark";
 import { LoginForm } from "./login-form";
 import { PasswordChangedNotice } from "./password-changed-notice";
 
-export const metadata: Metadata = { title: "Entrar — Totem Igreja" };
+export const metadata: Metadata = { title: "Entrar — Acolhe" };
 
 export default function LoginPage() {
   return (
@@ -14,7 +14,7 @@ export default function LoginPage() {
       <section className="relative hidden overflow-hidden bg-linear-to-br from-brand-800 via-brand-700 to-brand-500 p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="flex items-center gap-3">
           <BrandMark />
-          <span className="text-lg font-bold tracking-tight">Totem Igreja</span>
+          <span className="text-lg font-bold tracking-tight">Acolhe</span>
         </div>
         <div className="max-w-md">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent-300">Painel administrativo</p>
@@ -32,7 +32,7 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <BrandMark />
-            <span className="text-lg font-bold text-brand-800">Totem Igreja</span>
+            <span className="text-lg font-bold text-brand-800">Acolhe</span>
           </div>
           <h2 className="text-2xl font-extrabold text-brand-800">Entrar</h2>
           <p className="mt-1 mb-8 text-sm text-muted">Use o e-mail e a senha cadastrados pela sua igreja.</p>

@@ -8,7 +8,7 @@ import { PageHeader } from "@/shared/ui/panel-shell";
 
 import { PageEditor } from "./page-editor";
 
-export const metadata: Metadata = { title: "Página do totem — Totem Igreja" };
+export const metadata: Metadata = { title: "Página do totem — Acolhe" };
 
 type Props = PageProps<"/admin/igrejas/[slug]/paginas/[modulo]">;
 

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { ItemEditorPage } from "../item-editor-page";
 
-export const metadata: Metadata = { title: "Novo item — Totem Igreja" };
+export const metadata: Metadata = { title: "Novo item — Acolhe" };
 
 type Props = PageProps<"/admin/igrejas/[slug]/conteudo/[modulo]/novo">;
 

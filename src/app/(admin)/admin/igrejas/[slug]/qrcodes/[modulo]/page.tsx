@@ -8,7 +8,7 @@ import { PageHeader } from "@/shared/ui/panel-shell";
 
 import { QrManager } from "./qr-manager";
 
-export const metadata: Metadata = { title: "Pix e redes sociais — Totem Igreja" };
+export const metadata: Metadata = { title: "Pix e redes sociais — Acolhe" };
 
 type Props = PageProps<"/admin/igrejas/[slug]/qrcodes/[modulo]">;
 

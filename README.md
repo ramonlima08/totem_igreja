@@ -1,4 +1,4 @@
-# Totem Igreja
+# Acolhe
 
 Sistema de **totem de autoatendimento para igrejas**: uma tela touch na entrada da igreja onde
 visitantes e membros conhecem a igreja, veem cultos e eventos, fazem inscrições, deixam pedidos de
@@ -6,6 +6,9 @@ oração e contribuem via Pix — e a liderança recebe os contatos para dar o p
 
 Feito para atender **várias igrejas** (multi-tenant) a partir de uma única instalação, com cada
 igreja escolhendo e configurando os seus módulos.
+
+> O produto se chama **Acolhe** (RJ Sites Sistemas e Serviços). O repositório e a pasta continuam
+> com o nome antigo, `totem_igreja`.
 
 > **Status:** em desenvolvimento. O modelo de dados está completo, o login e o cadastro de igrejas
 > funcionam e as telas do totem estão prontas para demonstração. Painel de conteúdo da igreja,

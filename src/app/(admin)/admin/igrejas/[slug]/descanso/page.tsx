@@ -7,7 +7,7 @@ import { PageHeader } from "@/shared/ui/panel-shell";
 
 import { StandbyManager } from "./standby-manager";
 
-export const metadata: Metadata = { title: "Tela de descanso — Totem Igreja" };
+export const metadata: Metadata = { title: "Tela de descanso — Acolhe" };
 
 type Props = PageProps<"/admin/igrejas/[slug]/descanso">;
 

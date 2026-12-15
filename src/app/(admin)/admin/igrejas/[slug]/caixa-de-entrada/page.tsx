@@ -11,7 +11,7 @@ import { PageHeader } from "@/shared/ui/panel-shell";
 import { formatDateTime } from "./format";
 import { EnrollmentBadge, StatusBadge } from "./status-badge";
 
-export const metadata: Metadata = { title: "Caixa de entrada — Totem Igreja" };
+export const metadata: Metadata = { title: "Caixa de entrada — Acolhe" };
 
 type Props = PageProps<"/admin/igrejas/[slug]/caixa-de-entrada">;
 

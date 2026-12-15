@@ -1,4 +1,4 @@
-# Arquitetura — Totem Igreja
+# Arquitetura — Acolhe
 
 Sistema multi-tenant de totens para igrejas: um app Next.js (App Router) com o
 **totem** (público, offline-first, roda no Fully Kiosk/Android), o **admin** de

@@ -7,7 +7,7 @@ import { PageHeader } from "@/shared/ui/panel-shell";
 
 import { NewTenantForm } from "./new-tenant-form";
 
-export const metadata: Metadata = { title: "Nova igreja — Totem Igreja" };
+export const metadata: Metadata = { title: "Nova igreja — Acolhe" };
 
 export default function NewTenantPage() {
   return (

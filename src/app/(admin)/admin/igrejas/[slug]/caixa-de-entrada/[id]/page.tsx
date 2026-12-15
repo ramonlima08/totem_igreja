@@ -13,7 +13,7 @@ import { formatDateTime } from "../format";
 import { EnrollmentBadge, StatusBadge } from "../status-badge";
 import { EntryActions } from "./entry-actions";
 
-export const metadata: Metadata = { title: "Mensagem — Totem Igreja" };
+export const metadata: Metadata = { title: "Mensagem — Acolhe" };
 
 type Props = PageProps<"/admin/igrejas/[slug]/caixa-de-entrada/[id]">;
 

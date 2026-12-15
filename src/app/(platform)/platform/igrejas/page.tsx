@@ -7,7 +7,7 @@ import { tenancy } from "@/modules/tenancy";
 import { buttonClasses } from "@/shared/ui/button";
 import { PageHeader } from "@/shared/ui/panel-shell";
 
-export const metadata: Metadata = { title: "Igrejas — Totem Igreja" };
+export const metadata: Metadata = { title: "Igrejas — Acolhe" };
 
 const STATUS_LABEL = { active: "Ativa", suspended: "Suspensa", cancelled: "Cancelada" } as const;
 

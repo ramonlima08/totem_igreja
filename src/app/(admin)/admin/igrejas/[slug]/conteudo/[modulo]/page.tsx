@@ -10,7 +10,7 @@ import { PageHeader } from "@/shared/ui/panel-shell";
 
 import { ItemList } from "./item-list";
 
-export const metadata: Metadata = { title: "Conteúdo do totem — Totem Igreja" };
+export const metadata: Metadata = { title: "Conteúdo do totem — Acolhe" };
 
 type Props = PageProps<"/admin/igrejas/[slug]/conteudo/[modulo]">;
 

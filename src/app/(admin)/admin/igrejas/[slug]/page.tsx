@@ -9,7 +9,7 @@ import { canManageMenu } from "@/shared/kernel/church-access";
 import { buttonClasses } from "@/shared/ui/button";
 import { PageHeader } from "@/shared/ui/panel-shell";
 
-export const metadata: Metadata = { title: "Painel da igreja — Totem Igreja" };
+export const metadata: Metadata = { title: "Painel da igreja — Acolhe" };
 
 export default function ChurchOverviewPage({ params }: PageProps<"/admin/igrejas/[slug]">) {
   return (

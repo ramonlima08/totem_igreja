@@ -7,7 +7,7 @@ import { PageHeader } from "@/shared/ui/panel-shell";
 
 import { LeaderManager } from "./leader-manager";
 
-export const metadata: Metadata = { title: "Liderança — Totem Igreja" };
+export const metadata: Metadata = { title: "Liderança — Acolhe" };
 
 type Props = PageProps<"/admin/igrejas/[slug]/lideranca">;
 

@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { ItemEditorPage } from "../item-editor-page";
 
-export const metadata: Metadata = { title: "Editar item — Totem Igreja" };
+export const metadata: Metadata = { title: "Editar item — Acolhe" };
 
 type Props = PageProps<"/admin/igrejas/[slug]/conteudo/[modulo]/[id]">;
 

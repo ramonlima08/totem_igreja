@@ -8,7 +8,7 @@ import { PageHeader } from "@/shared/ui/panel-shell";
 
 import { MenuList } from "./menu-list";
 
-export const metadata: Metadata = { title: "Menu do totem — Totem Igreja" };
+export const metadata: Metadata = { title: "Menu do totem — Acolhe" };
 
 export default function MenuPage({ params }: PageProps<"/admin/igrejas/[slug]/menu">) {
   return (

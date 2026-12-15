@@ -4,7 +4,7 @@ import { PageHeader } from "@/shared/ui/panel-shell";
 
 import { ChangePasswordForm } from "./change-password-form";
 
-export const metadata: Metadata = { title: "Alterar senha — Totem Igreja" };
+export const metadata: Metadata = { title: "Alterar senha — Acolhe" };
 
 export default function ChangePasswordPage() {
   return (

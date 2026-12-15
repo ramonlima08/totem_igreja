@@ -8,7 +8,7 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: "Totem Igreja",
+  title: "Acolhe",
   description: "Totem interativo e painel administrativo para igrejas",
 };
 

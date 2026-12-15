@@ -18,7 +18,7 @@ export function PanelShell({ area, nav, user, children }: PanelShellProps) {
         <div className="flex items-center gap-3">
           <BrandMark size={36} />
           <div className="leading-tight">
-            <p className="font-bold">Totem Igreja</p>
+            <p className="font-bold">Acolhe</p>
             <p className="text-xs font-semibold uppercase tracking-widest text-accent-300">{area}</p>
           </div>
         </div>

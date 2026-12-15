@@ -9,7 +9,7 @@ import { PageHeader } from "@/shared/ui/panel-shell";
 import { AddMemberForm } from "./add-member-form";
 import { MemberList } from "./member-list";
 
-export const metadata: Metadata = { title: "Equipe — Totem Igreja" };
+export const metadata: Metadata = { title: "Equipe — Acolhe" };
 
 type Props = PageProps<"/admin/igrejas/[slug]/equipe">;
 

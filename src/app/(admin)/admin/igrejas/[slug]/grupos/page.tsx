@@ -7,7 +7,7 @@ import { PageHeader } from "@/shared/ui/panel-shell";
 
 import { GroupManager } from "./group-manager";
 
-export const metadata: Metadata = { title: "Grupos de vida — Totem Igreja" };
+export const metadata: Metadata = { title: "Grupos de vida — Acolhe" };
 
 type Props = PageProps<"/admin/igrejas/[slug]/grupos">;
 

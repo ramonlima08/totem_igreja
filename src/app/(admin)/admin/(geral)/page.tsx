@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/session";
 import { tenancy } from "@/modules/tenancy";
 import { PageHeader } from "@/shared/ui/panel-shell";
 
-export const metadata: Metadata = { title: "Painel — Totem Igreja" };
+export const metadata: Metadata = { title: "Painel — Acolhe" };
 
 const ROLE_LABEL = { owner: "Responsável", admin: "Administrador", editor: "Editor" } as const;
 

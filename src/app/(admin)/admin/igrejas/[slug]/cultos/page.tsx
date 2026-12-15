@@ -7,7 +7,7 @@ import { PageHeader } from "@/shared/ui/panel-shell";
 
 import { ScheduleManager } from "./schedule-manager";
 
-export const metadata: Metadata = { title: "Cultos e horários — Totem Igreja" };
+export const metadata: Metadata = { title: "Cultos e horários — Acolhe" };
 
 export default function SchedulesPage({ params }: PageProps<"/admin/igrejas/[slug]/cultos">) {
   return (

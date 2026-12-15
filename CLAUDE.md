@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Totem Igreja
+# Acolhe
 
 Leia `docs/arquitetura.md` antes de escrever código. Resumo das regras:
 

@@ -10,7 +10,7 @@ import { canManageMemberRole } from "@/shared/kernel/church-access";
 
 import { PermissionsForm } from "./permissions-form";
 
-export const metadata: Metadata = { title: "Permissões — Totem Igreja" };
+export const metadata: Metadata = { title: "Permissões — Acolhe" };
 
 type Props = PageProps<"/admin/igrejas/[slug]/equipe/[userId]">;
 
