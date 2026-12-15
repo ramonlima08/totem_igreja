@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acolhe — totem para igrejas</title>
+<meta name="claude:search" content="Landing page de vendas do Acolhe, um totem de autoatendimento para recepção de igrejas. Mostra cenas ilustradas de recepções com um totem vertical exibindo as telas do sistema, os módulos, os benefícios para a liderança, perguntas frequentes e um convite para agendar demonstração. Visual limpo em azul petróleo, branco e coral; estilo site de produto SaaS.">
+<meta name="description" content="Acolhe: o totem de autoatendimento que recebe cada visitante, apresenta a sua igreja e entrega o contato certo à liderança.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#08191f);--ink:light-dark(#0b2a35,#e6f1f3);--mut:light-dark(#4f6670,#9db4bc);
+  --soft:light-dark(#eef7f8,#0e252d);--line:light-dark(#d6e7ea,#1d3a44);
+  --teal:#0a6e87;--deep:#0b2f3a;--coral:#ff7a59;--coral-d:#e85f3d;--sun:#ffd7a8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800;letter-spacing:-.02em}
+h1{font-size:clamp(34px,4.6vw,56px)}
+h2{font-size:clamp(30px,3.6vw,46px)}
+h3{font-size:19px;letter-spacing:-.01em;line-height:1.25}
+p{margin:0}
+a{color:inherit}
+.w{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(56px,8vw,112px);padding-inline:max(5vw,16px)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font-weight:700;text-decoration:none;font-size:16.5px;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.pri{background:var(--coral);color:#fff;box-shadow:0 10px 24px -10px #ff7a59cc}
+.pri:hover{background:var(--coral-d)}
+.sec{border:2px solid currentColor;color:var(--teal)}
+.lead{font-size:clamp(17px,1.5vw,20px);color:var(--mut);max-width:58ch}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .w{display:flex;align-items:center;gap:28px;padding:12px max(5vw,16px);max-width:none}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;text-decoration:none;letter-spacing:-.02em}
+.logo svg{width:38px;height:38px}
+nav .links{display:flex;gap:24px;margin-left:auto;font-weight:600;font-size:15px}
+nav .links a{text-decoration:none;color:var(--mut)}
+nav .links a:hover{color:var(--ink)}
+nav .btn{min-height:44px;padding:0 20px;font-size:15px}
+@media(max-width:860px){nav .links{display:none}nav .btn{margin-left:auto}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1 span{display:block}
+.hero .lead{margin-top:22px}
+.ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:34px;padding:0;list-style:none;font-weight:600;font-size:15px;color:var(--mut)}
+.trust li{display:flex;align-items:center;gap:8px}
+.trust svg{width:20px;height:20px;stroke:var(--teal)}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+
+/* scene + totem */
+.scene{position:relative;aspect-ratio:10/9;container-type:inline-size;overflow:hidden;border-radius:28px;box-shadow:0 30px 60px -30px #0b2f3a66}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.totem{position:absolute;left:42cqw;bottom:16%;width:26cqw;display:flex;flex-direction:column;align-items:center}
+.tb{width:100%;padding:1.1cqw 1.1cqw 2.6cqw;border-radius:2cqw;background:linear-gradient(145deg,#353b44,#0e1115 60%,#22272e);box-shadow:inset 0 0 0 .25cqw #4a525c,0 1.5cqw 3cqw -1cqw #000a;position:relative}
+.tb:after{content:"";position:absolute;left:50%;bottom:.9cqw;width:1cqw;height:1cqw;margin-left:-.5cqw;border-radius:50%;background:#2e353d}
+.scr{aspect-ratio:9/16;border-radius:.7cqw;overflow:hidden;container-type:inline-size;background:#f0f1f4;position:relative}
+.scr:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff2 0 30%,transparent 30.5%);pointer-events:none}
+.nk{width:26%;height:8cqw;background:linear-gradient(90deg,#15191e,#4a525c 50%,#15191e)}
+.ft{width:72%;height:2.4cqw;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#59616b,#121519 70%)}
+
+/* telas do sistema (unidades relativas à largura da tela) */
+.s{position:absolute;inset:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#0a0e14;font-size:4cqw;line-height:1.2;letter-spacing:0;display:flex;flex-direction:column}
+.s svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hd{background:linear-gradient(135deg,#12303d,#08566e 55%,#097fa2);color:#fff;padding:6cqw 5.5cqw 17cqw;position:relative;overflow:hidden}
+.hd:before{content:"";position:absolute;right:-18cqw;top:-22cqw;width:60cqw;height:60cqw;border-radius:50%;background:#ffffff12}
+.rw{display:flex;align-items:center;gap:3cqw;position:relative}
+.cm{width:11cqw;height:11cqw;border-radius:3cqw;background:#ffffff26;display:grid;place-items:center;flex:none}
+.cm svg{width:7cqw;height:7cqw;stroke:#f0c46a}
+.hd small{display:block;font-size:3.3cqw;color:#c9e8f1;font-weight:600}
+.hd .nm{display:block;font-size:6.4cqw;font-weight:800}
+.ck{position:relative;font-size:11cqw;font-weight:800;margin-top:4cqw;letter-spacing:-.03em}
+.ck i{font-style:normal;font-size:3.3cqw;font-weight:600;color:#c9e8f1;display:block;letter-spacing:0}
+.pl{position:relative;display:inline-block;margin-top:3cqw;background:#ffffff26;border-radius:99px;padding:2.2cqw 3.6cqw;font-size:3cqw;font-weight:600}
+.fe{margin:-12cqw 5cqw 0;position:relative;border-radius:5cqw;padding:4.5cqw 5cqw;color:#fff;background:linear-gradient(90deg,#d9a441,#e07b39);box-shadow:0 2cqw 4cqw -2cqw #8f662488}
+.fe small{display:block;font-size:2.8cqw;font-weight:700;opacity:.85}
+.fe b{display:block;font-size:5.4cqw;margin:.8cqw 0}
+.fe span{font-size:3cqw;font-weight:600}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;padding:4cqw 5cqw}
+.tl{background:#fff;border-radius:4.5cqw;padding:3.6cqw;min-height:23cqw;display:flex;flex-direction:column;justify-content:space-between;gap:2cqw;box-shadow:0 .4cqw 1.4cqw #12303d14}
+.ic{width:9.5cqw;height:9.5cqw;border-radius:2.8cqw;display:grid;place-items:center}
+.ic svg{width:5.6cqw;height:5.6cqw}
+.tl b{font-size:3.6cqw;font-weight:700;color:#12303d}
+.t1{background:#e8f5f9;color:#097fa2}.t2{background:#fdf7ea;color:#b8862f}.t3{background:#fdeee8;color:#d2552c}.t4{background:#eaf3ee;color:#2f8a5a}
+
+.rest{background:radial-gradient(circle at 80% 18%,#e07b39 0 18%,transparent 18.4%),radial-gradient(circle at 15% 70%,#097fa2 0 26%,transparent 26.4%),linear-gradient(160deg,#12303d,#08566e 60%,#1f4759);color:#fff;padding:7cqw 6cqw;justify-content:space-between}
+.rest .top{display:flex;justify-content:space-between;align-items:flex-start;font-weight:700;font-size:3.4cqw}
+.rest .top b{font-size:9cqw;letter-spacing:-.03em}
+.rest .mid small{display:inline-block;background:#f0c46a;color:#12303d;border-radius:99px;padding:1.4cqw 3cqw;font-size:2.9cqw;font-weight:800}
+.rest .mid h4{margin:3cqw 0 2cqw;font-size:11cqw;line-height:1;font-weight:800;letter-spacing:-.03em}
+.rest .mid p{font-size:4cqw;font-weight:600;opacity:.9}
+.dots{display:flex;gap:1.6cqw;margin-top:5cqw}.dots i{width:2cqw;height:2cqw;border-radius:50%;background:#fff6}.dots i:first-child{width:6cqw;border-radius:99px;background:#fff}
+.tap{align-self:center;background:#fff;color:#12303d;border-radius:99px;padding:3cqw 6cqw;font-weight:800;font-size:3.8cqw;animation:br 2.4s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.05)}}
+
+.bar{display:flex;align-items:center;gap:3cqw;padding:5cqw;background:#12303d;color:#fff;font-weight:800;font-size:5cqw}
+.bar svg{width:6cqw;height:6cqw}
+.fm{padding:5cqw;display:flex;flex-direction:column;gap:3cqw;flex:1}
+.fm h5{margin:0;font-size:7cqw;line-height:1.05;color:#12303d;font-weight:800;letter-spacing:-.02em}
+.fm p{font-size:3.4cqw;color:#69727d}
+.fl label{display:block;font-size:3cqw;font-weight:700;color:#1f4759;margin-bottom:1cqw}
+.fl div{background:#fff;border:.4cqw solid #c9e8f1;border-radius:3cqw;padding:3cqw;font-size:3.8cqw;font-weight:600}
+.fl .on{border-color:#097fa2;box-shadow:0 0 0 1cqw #097fa222}
+.cb{display:flex;gap:2.4cqw;align-items:flex-start;font-size:3cqw;color:#1f4759}
+.cb i{flex:none;width:5cqw;height:5cqw;border-radius:1.4cqw;background:#097fa2;display:grid;place-items:center}
+.cb i svg{width:3.6cqw;height:3.6cqw;stroke:#fff;stroke-width:3}
+.go{margin-top:auto;background:#097fa2;color:#fff;text-align:center;border-radius:4cqw;padding:4.4cqw;font-weight:800;font-size:4.6cqw}
+
+.px{align-items:center;text-align:center;background:linear-gradient(#fdf7ea,#fff 45%)}
+.px .bar{align-self:stretch;text-align:left}
+.px h5{margin:6cqw 0 1cqw;font-size:6.6cqw;color:#12303d;font-weight:800}
+.px p{font-size:3.3cqw;color:#69727d;padding:0 6cqw}
+.qr{margin:5cqw 0 4cqw;padding:3.4cqw;background:#fff;border-radius:4cqw;box-shadow:0 1cqw 3cqw #12303d1f}
+.qr svg{width:48cqw;height:48cqw;display:block;fill:#12303d;stroke:none}
+.ky{background:#e8f5f9;border-radius:3cqw;padding:2.6cqw 4cqw;font-size:3.3cqw;font-weight:700;color:#08566e}
+.cp{margin-top:3cqw;background:#d9a441;color:#fff;border-radius:99px;padding:2.8cqw 7cqw;font-weight:800;font-size:3.6cqw}
+.vs{margin-top:auto;padding:5cqw 7cqw 7cqw;font-size:3.1cqw;font-style:italic;color:#4a3415}
+
+/* problema */
+.dark{background:var(--deep);color:#e6f1f3}
+.dark .lead{color:#a9c5cc}
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,6vw,88px);align-items:start}
+.tline{list-style:none;margin:0;padding:0;position:relative}
+.tline:before{content:"";position:absolute;left:44px;top:12px;bottom:12px;width:2px;background:linear-gradient(#ff7a59,#ffffff22)}
+.tline li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:18px;padding:16px 0;align-items:baseline}
+.tline time{position:relative;z-index:1;justify-self:start;background:var(--deep);border:2px solid #ff7a59;color:#ffd7c9;border-radius:99px;padding:4px 12px;font-weight:800;font-size:15px}
+.tline li:last-child time{border-color:#ffffff44;color:#a9c5cc}
+.tline p{font-size:18px}
+.punch{margin-top:28px;padding:24px 26px;border-radius:20px;background:#ffffff0d;font-size:18px}
+.punch strong{color:#fff}
+@media(max-width:860px){.story{grid-template-columns:minmax(0,1fr)}}
+
+/* como funciona */
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
+.steps{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.steps .n{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--soft);color:var(--teal)}
+.steps .n svg{width:28px;height:28px}
+.steps p{color:var(--mut);margin-top:4px}
+@media(max-width:860px){.how{grid-template-columns:minmax(0,1fr)}.how .scene{order:2}}
+
+/* galeria */
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:44px}
+figure{margin:0}
+figcaption{margin-top:14px}
+figcaption b{display:block;font-size:17px}
+figcaption span{color:var(--mut);font-size:15px}
+.note{font-size:13.5px;color:var(--mut);margin-top:22px}
+
+/* módulos */
+.soft{background:var(--soft)}
+.head2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:4px 32px;margin-top:40px;list-style:none;padding:0}
+.mods li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.mods .i{width:44px;height:44px;border-radius:14px;background:var(--bg);color:var(--teal);display:grid;place-items:center}
+.mods .i svg{width:22px;height:22px}
+.mods b{display:block;font-size:16.5px}
+.mods span{color:var(--mut);font-size:15px;line-height:1.45;display:block}
+
+/* liderança */
+.teal{background:var(--teal);color:#fff}
+.teal .lead{color:#cfe9ef}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:36px 40px;margin-top:48px}
+.feats div svg{width:34px;height:34px;stroke:var(--sun);margin-bottom:14px}
+.feats p{color:#d8eef3;margin-top:8px;font-size:15.5px}
+
+/* imagine */
+.imagine{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,6vw,88px);align-items:start}
+.big{font-size:clamp(22px,2.3vw,30px);line-height:1.4;font-weight:600;letter-spacing:-.01em}
+.big em{font-style:normal;color:var(--coral-d)}
+:root[data-theme=dark] .big em{color:var(--coral)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big em{color:var(--coral)}}
+.after{margin-top:26px;font-size:18px;color:var(--mut)}
+.after strong{color:var(--ink)}
+@media(max-width:860px){.imagine{grid-template-columns:minmax(0,1fr)}}
+
+/* começar */
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:48px;counter-reset:p}
+.path div{padding:0 28px 0 0;position:relative}
+.path div:before{counter-increment:p;content:counter(p);display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;font-size:20px;margin-bottom:18px;position:relative;z-index:1}
+.path div:after{content:"";position:absolute;left:48px;right:0;top:23px;height:2px;background:var(--line)}
+.path div:last-child:after{display:none}
+.path p{color:var(--mut);margin-top:8px}
+@media(max-width:760px){.path{grid-template-columns:minmax(0,1fr);gap:28px}.path div:after{display:none}}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,6vw,88px)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-weight:700;font-size:17.5px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:6px;top:14px;font-size:28px;font-weight:500;color:var(--teal);transition:transform .2s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{padding:0 0 22px;color:var(--mut);max-width:62ch}
+@media(max-width:860px){.faq{grid-template-columns:minmax(0,1fr)}}
+
+/* cta final */
+.final{background:radial-gradient(circle at 85% 20%,#ff7a5940 0 22%,transparent 22.5%),radial-gradient(circle at 8% 110%,#0a6e87 0 30%,transparent 30.5%),var(--deep);color:#fff;text-align:center}
+.final h2{max-width:20ch;margin:0 auto}
+.final .lead{margin:22px auto 0;color:#a9c5cc}
+.final .ctas{justify-content:center}
+.final .site{display:block;margin-top:18px;color:#a9c5cc;font-size:15px}
+
+footer{background:#061317;color:#8fa9b1;padding:36px max(5vw,16px);font-size:14.5px}
+footer .w{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center}
+footer .logo{color:#fff;font-size:19px}
+footer .logo svg{width:32px;height:32px}
+footer a{color:#cfe2e6}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="w">
+    <a class="logo" href="#topo" aria-label="Acolhe, início"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#0a6e87"/><path d="M17 50V31a15 15 0 0 1 12.5-14.8M47 50V31a15 15 0 0 0-12.5-14.8" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="40" r="6.5" fill="#ff7a59"/></svg>Acolhe</a>
+    <div class="links"><a href="#problema">Por que</a><a href="#como">Como funciona</a><a href="#recepcao">Na recepção</a><a href="#modulos">Módulos</a><a href="#duvidas">Dúvidas</a></div>
+    <a class="btn pri" href="https://www.rjsites.com.br" target="_blank" rel="noopener">Agendar demonstração</a>
+  </div>
+</nav>
+
+<header class="band" id="topo">
+  <div class="w hero">
+    <div>
+      <h1>Quem entra pela primeira vez na sua igreja já está decidindo se vai voltar.</h1>
+      <p class="lead">O <strong>Acolhe</strong> é o totem de autoatendimento que recebe cada visitante, apresenta a sua igreja e entrega o contato certo à liderança — mesmo no domingo mais cheio, mesmo quando a recepção não dá conta de todo mundo.</p>
+      <div class="ctas">
+        <a class="btn pri" href="https://www.rjsites.com.br" target="_blank" rel="noopener">Quero o Acolhe na minha igreja</a>
+        <a class="btn sec" href="#como">Ver como funciona</a>
+      </div>
+      <ul class="trust">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Com a cara da sua igreja</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Vertical ou horizontal</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Continua funcionando se a internet cair</li>
+      </ul>
+    </div>
+    <div data-scene="dia" data-screen="home" data-people="family greeter"></div>
+  </div>
+</header>
+
+<section class="band dark" id="problema">
+  <div class="w story">
+    <div>
+      <h2>Domingo passado alguém entrou, olhou em volta e foi embora sem deixar o nome.</h2>
+      <p class="lead" style="margin-top:20px">Você não viu. A recepção não viu. E é exatamente por isso que dói.</p>
+    </div>
+    <div>
+      <ol class="tline">
+        <li><time>19h02</time><p>Chegou sozinho, sem conhecer ninguém. Ficou perto da porta, sem saber para onde ir.</p></li>
+        <li><time>19h40</time><p>Ouviu falar do grupo de casais e quis saber mais. A recepção estava ocupada com outras dez pessoas.</p></li>
+        <li><time>21h15</time><p>Saiu pela mesma porta por onde entrou. Ninguém ficou sabendo que ele esteve ali.</p></li>
+      </ol>
+      <p class="punch">Não foi falta de amor. Foi falta de alguém disponível <em>naquele minuto</em>. <strong>O Acolhe é esse alguém — o culto inteiro, em todos os cultos, sem cansar e sem esquecer ninguém.</strong></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="como">
+  <div class="w how">
+    <div data-scene="moderno" data-screen="visitante" data-people="toucher"></div>
+    <div>
+      <h2>Um toque na tela. Uma pessoa que não se perde mais.</h2>
+      <p class="lead" style="margin-top:18px">O visitante resolve sozinho o que levaria minutos de conversa no balcão — e a sua equipe fica livre para o que nenhuma tela substitui: o abraço, o olhar, a oração.</p>
+      <ol class="steps">
+        <li><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v5M13 10V8a2 2 0 0 1 4 0v4M17 10.5a2 2 0 0 1 4 0V15a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-4.6-2.2L4.3 16a2 2 0 0 1 3-2.6L9 15"/></svg></span><div><h3>Toca e descobre</h3><p>Cultos, eventos, grupos, ministérios e a história da igreja, tudo a um toque — no próprio ritmo de quem chega.</p></div></li>
+        <li><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span><div><h3>Deixa o nome em menos de um minuto</h3><p>Ficha de visitante, inscrição em evento, pedido de oração, batismo. Com consentimento registrado, como manda a LGPD.</p></div></li>
+        <li><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div><h3>O líder certo fica sabendo</h3><p>Tudo cai na caixa de entrada da igreja e o responsável por aquele ministério é avisado no WhatsApp. O próximo passo acontece ainda nesta semana.</p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" id="recepcao">
+  <div class="w">
+    <div class="head2">
+      <h2>Na recepção da sua igreja,<br>do jeito que ela é.</h2>
+      <p class="lead">Parado, o totem vira um mural vivo com os eventos e artes da igreja. Ao toque, vira atendimento.</p>
+    </div>
+    <div class="gal">
+      <figure><div data-scene="noite" data-screen="descanso" data-people="family"></div><figcaption><b>Entrada principal</b><span>Tela de descanso com relógio, próximo culto e os eventos em destaque.</span></figcaption></figure>
+      <figure><div data-scene="dia" data-screen="home" data-people="greeter toucher"></div><figcaption><b>Ao lado do balcão de boas-vindas</b><span>O menu da igreja: cada um encontra o que procura enquanto a equipe acolhe.</span></figcaption></figure>
+      <figure><div data-scene="moderno" data-screen="pix" data-people="family"></div><figcaption><b>Hall do templo</b><span>Dízimos e ofertas com QR Code Pix gerado pelo sistema e chave para copiar.</span></figcaption></figure>
+    </div>
+    <p class="note">Ilustrações. A igreja, as pessoas e o conteúdo mostrados nas telas são fictícios.</p>
+  </div>
+</section>
+
+<section class="band" id="modulos">
+  <div class="w">
+    <div class="head2">
+      <h2>Tudo o que a sua recepção gostaria de dizer, na ponta do dedo.</h2>
+      <p class="lead">A igreja liga, ordena e renomeia só os módulos que fazem sentido para ela.</p>
+    </div>
+    <ul class="mods" id="mods"></ul>
+  </div>
+</section>
+
+<section class="band teal">
+  <div class="w">
+    <h2 style="max-width:22ch">Vocês cuidam das pessoas. O Acolhe cuida do resto.</h2>
+    <p class="lead" style="margin-top:18px">Feito para pastores, secretaria e líderes de ministério — sem depender de técnico para mudar nada.</p>
+    <div class="feats" id="feats"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="w imagine">
+    <h2>Agora imagine o próximo domingo.</h2>
+    <div>
+      <p class="big">Um casal chega pela primeira vez. Enquanto esperam o culto começar, tocam na tela, descobrem o <em>Encontro de Casais</em> e se inscrevem ali mesmo. Na terça-feira, o líder do ministério liga para eles pelo nome. No mês seguinte, já estão servindo.</p>
+      <p class="after">Isso não é sorte. <strong>É uma recepção que não deixa ninguém passar despercebido.</strong> E a igreja que acolhe bem é a igreja que as pessoas fazem questão de voltar.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band soft">
+  <div class="w">
+    <h2>Do primeiro contato ao totem na recepção.</h2>
+    <div class="path">
+      <div><h3>Demonstração</h3><p>Mostramos o Acolhe funcionando e entendemos a rotina da sua recepção.</p></div>
+      <div><h3>A cara da sua igreja</h3><p>Cores, logo, cultos, eventos, ministérios e chave Pix configurados com vocês.</p></div>
+      <div><h3>Totem no ar</h3><p>Tablet em modo quiosque na entrada, equipe treinada e o painel nas mãos da liderança.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="duvidas">
+  <div class="w faq">
+    <h2>Perguntas que todo pastor faz.</h2>
+    <div id="faq"></div>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="w">
+    <h2>O próximo visitante já está a caminho. Vai ter alguém esperando por ele?</h2>
+    <p class="lead">Converse com a RJ Sites e veja o Acolhe funcionando com o conteúdo da sua igreja.</p>
+    <div class="ctas"><a class="btn pri" href="https://www.rjsites.com.br" target="_blank" rel="noopener">Agendar demonstração</a></div>
+    <span class="site">www.rjsites.com.br</span>
+  </div>
+</section>
+
+<footer>
+  <div class="w">
+    <span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#0a6e87"/><path d="M17 50V31a15 15 0 0 1 12.5-14.8M47 50V31a15 15 0 0 0-12.5-14.8" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="40" r="6.5" fill="#ff7a59"/></svg>Acolhe</span>
+    <span>Um produto <a href="https://www.rjsites.com.br" target="_blank" rel="noopener">RJ Sites Sistemas e Serviços</a> · www.rjsites.com.br</span>
+  </div>
+</footer>
+
+<script>
+{
+const I={
+  user:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/>',
+  book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/>',
+  church:'<path d="M12 2v4M10 4h4M18 22V10l-6-4-6 4v12M2 22h20M10 22v-4a2 2 0 0 1 4 0v4"/>',
+  star:'<path d="M12 3l2.4 6.3L21 12l-6.6 2.7L12 21l-2.4-6.3L3 12l6.6-2.7z"/>',
+  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+  crown:'<path d="M2 18h20M3 7l4.5 5L12 4l4.5 8L21 7l-2 11H5z"/>',
+  quote:'<path d="M3 21c3 0 7-1 7-8V5H3v8h4M14 21c3 0 7-1 7-8V5h-7v8h4"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  pal:'<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a6 6 0 0 0 6-6c0-4.9-4.5-8.8-10-8.8z"/>',
+  tab:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+  wifi:'<path d="M5 12.55a11 11 0 0 1 14 0M8.5 16.4a6 6 0 0 1 7 0M12 20h.01M2 8.82a15 15 0 0 1 20 0"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>'
+};
+const ic=(k,c='')=>`<svg viewBox="0 0 24 24" ${c} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+
+/* ---------- telas do sistema ---------- */
+const brand=`<span class="cm">${ic('church')}</span>`;
+function qr(){
+  const n=25,c=[];let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;
+  const fin=(x,y)=>{c.push(`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`)};
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);if(!f&&r()>.52)c.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`)}
+  fin(0,0);fin(n-7,0);fin(0,n-7);
+  return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges">${c.join('')}</svg>`;
+}
+const tiles=[['user','Sou visitante','t1'],['clock','Cultos','t2'],['cal','Eventos','t3'],['users','Grupos de Vida','t4'],['heart','Pedidos de oração','t3'],['qr','Dízimos e ofertas','t2']];
+const SCR={
+  home:()=>`<div class="s"><div class="hd"><div class="rw">${brand}<div><small>Boa noite! Seja bem-vindo à</small><span class="nm">Igreja Esperança</span></div></div><div class="ck">19:24<i>domingo, 14 de março</i></div><span class="pl">Acontecendo agora: <b>Culto da Família</b></span></div>
+    <div class="fe"><small>Em destaque</small><b>Encontro de Casais</b><span>sáb, 20 de mar · 19h</span></div>
+    <div class="gr">${tiles.map(([k,t,c])=>`<div class="tl"><span class="ic ${c}">${ic(k)}</span><b>${t}</b></div>`).join('')}</div></div>`,
+  descanso:()=>`<div class="s rest"><div class="top"><span>Igreja<br>Esperança</span><b>18:47</b></div>
+    <div class="mid"><small>Em destaque</small><h4>Encontro de Casais</h4><p>Sábado, 20 de março · 19h<br>Inscrições abertas no totem</p><div class="dots"><i></i><i></i><i></i><i></i></div></div>
+    <span class="tap">Toque na tela para começar</span></div>`,
+  visitante:()=>`<div class="s"><div class="bar">${ic('back')}Sou visitante</div><div class="fm"><h5>Que alegria ter você aqui!</h5><p>Deixe seu contato e alguém da nossa equipe vai falar com você nesta semana.</p>
+    <div class="fl"><label>Seu nome</label><div>Mariana Souza</div></div>
+    <div class="fl"><label>WhatsApp</label><div class="on">(11) 95555-0123</div></div>
+    <div class="fl"><label>Como conheceu a igreja?</label><div>Convite de um amigo</div></div>
+    <div class="cb"><i>${ic('check')}</i>Aceito receber contato da igreja</div><div class="go">Enviar</div></div></div>`,
+  pix:()=>`<div class="s px"><div class="bar">${ic('back')}Dízimos e ofertas</div><h5>Contribua com alegria</h5><p>Aponte a câmera do celular para o QR Code Pix.</p>
+    <div class="qr">${qr()}</div><span class="ky">Chave: contato@igrejaesperanca.org</span><span class="cp">Copiar chave</span>
+    <p class="vs">“Cada um dê conforme determinou em seu coração.” 2 Coríntios 9:7</p></div>`
+};
+
+/* ---------- cenas de recepção ---------- */
+const P={
+  dia:{w1:'#f4ece0',w2:'#e3d3bd',wood:'#b98557',wd:'#8f6040',s1:'#fff6dc',s2:'#bfe3ee',f1:'#d8c4a8',f2:'#b0947a',lamp:'#ffe3ac',gl:.4,desk:'#faf6ef',dk2:'#e9e0d2',fig:'#3d4a52',sh:.22},
+  noite:{w1:'#33434d',w2:'#1d2a31',wood:'#6d4b33',wd:'#4a3222',s1:'#29466b',s2:'#0f1d31',f1:'#45403c',f2:'#24211f',lamp:'#ffc56e',gl:.75,desk:'#5a514a',dk2:'#463f39',fig:'#1a2329',sh:.35},
+  moderno:{w1:'#f1f3f3',w2:'#dfe4e5',wood:'#c99a68',wd:'#9d7148',s1:'#f6fbff',s2:'#cbe6ef',f1:'#bcc3c6',f2:'#8f989c',lamp:'#fff1cc',gl:.32,desk:'#ffffff',dk2:'#e7ebec',fig:'#2f3c44',sh:.2}
+};
+let gid=0;
+function person(x,base,h,top,skin,hair,dir){
+  const hw=h*.13,sw=h*.22,hy=base-h+hw;
+  return `<ellipse cx="${x}" cy="${base+4}" rx="${sw*.9}" ry="${h*.035}" fill="#000" opacity=".18"/>
+  <path d="M${x-sw*.38} ${base}V${base-h*.42}h${sw*.76}V${base}" fill="#24303a"/>
+  <path d="M${x-sw/2} ${base-h*.4}V${hy+hw*1.7}q0-${hw*.6} ${hw*.6}-${hw*.6}h${sw-hw*1.2}q${hw*.6} 0 ${hw*.6} ${hw*.6}V${base-h*.4}z" fill="${top}"/>
+  <circle cx="${x}" cy="${hy}" r="${hw}" fill="${skin}"/>
+  <path d="M${x-hw} ${hy}a${hw} ${hw} 0 0 1 ${hw*2} 0q${-hw*.2*dir} ${-hw*.5} ${-hw} ${-hw*.35}q${-hw*.6} ${-hw*.1} ${-hw} ${hw*.4}z" fill="${hair}"/>`;
+}
+function scene(v,people){
+  const p=P[v],g='g'+(gid++);
+  const slats=Array.from({length:15},(_,i)=>`<path d="M${652+i*24} 120V634" stroke="${p.wd}" stroke-width="3" opacity=".45"/>`).join('');
+  const lamps=[470,760,915].map(x=>`<circle cx="${x}" cy="200" r="150" fill="url(#${g}l)" opacity="${p.gl}"/><path d="M${x} 0V150" stroke="#2a2a2a" stroke-width="2"/><path d="M${x-30} 178a30 28 0 0 1 60 0z" fill="#2b2b2b"/><ellipse cx="${x}" cy="179" rx="22" ry="5" fill="${p.lamp}"/>`).join('');
+  let ppl='';
+  if(people.includes('family'))ppl+=person(178,790,250,'#0a6e87','#f0c9a8','#3b2a20',1)+person(258,796,232,'#e07b39','#8d5a3b','#1c1410',-1)+person(220,812,140,'#f0c46a','#c48b63','#2a1d16',1);
+  if(people.includes('toucher'))ppl+=person(760,812,270,'#5b7f6e','#c98f6b','#4a2e1f',-1)+`<path d="M733 640 662 596" stroke="#5b7f6e" stroke-width="20" stroke-linecap="round"/><circle cx="660" cy="595" r="10" fill="#c98f6b"/>`;
+  return `<svg viewBox="0 0 1000 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="${g}w" x2="0" y2="1"><stop offset="0" stop-color="${p.w1}"/><stop offset="1" stop-color="${p.w2}"/></linearGradient>
+    <linearGradient id="${g}s" x2="0" y2="1"><stop offset="0" stop-color="${p.s1}"/><stop offset="1" stop-color="${p.s2}"/></linearGradient>
+    <linearGradient id="${g}f" x2="0" y2="1"><stop offset="0" stop-color="${p.f1}"/><stop offset="1" stop-color="${p.f2}"/></linearGradient>
+    <radialGradient id="${g}l"><stop offset="0" stop-color="${p.lamp}"/><stop offset="1" stop-color="${p.lamp}" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1000" height="640" fill="url(#${g}w)"/>
+  <path d="M50 640V300a140 140 0 0 1 280 0v340z" fill="${p.wd}"/>
+  <path d="M72 640V304a118 118 0 0 1 236 0v336z" fill="url(#${g}s)"/>
+  ${v==='noite'?'<circle cx="250" cy="300" r="3" fill="#fff"/><circle cx="130" cy="360" r="2" fill="#fff"/><circle cx="200" cy="250" r="2" fill="#fff" opacity=".7"/>':'<path d="M72 600q60-60 120-20t116-10v70H72z" fill="#8fbf8a" opacity=".55"/>'}
+  <path d="M190 186V640M72 430h236" stroke="${p.wd}" stroke-width="7"/>
+  <rect x="640" y="120" width="360" height="520" fill="${p.wood}"/>${slats}
+  <text x="852" y="262" text-anchor="middle" fill="#fff" font-family="Plus Jakarta Sans,system-ui,sans-serif" font-weight="800" font-size="34">Seja bem-vindo</text>
+  <text x="852" y="300" text-anchor="middle" fill="#fff" opacity=".8" font-family="Plus Jakarta Sans,system-ui,sans-serif" font-weight="500" font-size="19">você faz parte desta casa</text>
+  ${lamps}
+  <rect y="634" width="1000" height="8" fill="${p.wd}" opacity=".6"/>
+  <rect y="640" width="1000" height="260" fill="url(#${g}f)"/>
+  <path d="M72 640h236l140 260H-40z" fill="${p.s1}" opacity="${v==='noite'?.08:.28}"/>
+  <path d="M0 720h1000M0 800h1000" stroke="#fff" opacity=".08" stroke-width="2"/>
+  <ellipse cx="550" cy="758" rx="165" ry="16" fill="#000" opacity="${p.sh}"/>
+  <path d="M352 660h58l-8-58h-42z" fill="#c7764d"/>
+  <path d="M381 604c-30-40-46-90-28-128 18 26 26 70 28 128zm0 0c26-48 54-84 86-92-10 40-44 72-86 92zm0 0c-6-60 10-112 34-140 6 46-8 98-34 140zm0 0c-34-22-66-28-92-18 22 26 56 30 92 18z" fill="#4f8a5b"/>
+  <ellipse cx="381" cy="664" rx="40" ry="6" fill="#000" opacity=".15"/>
+  <rect x="700" y="548" width="300" height="16" rx="4" fill="${p.wd}"/>
+  ${people.includes('greeter')?`<path d="M812 560c0-58 76-58 76 0z" fill="#ff7a59"/><circle cx="850" cy="486" r="25" fill="#b57a55"/><path d="M825 486a25 25 0 0 1 50 0q-8-14-25-12-16 2-25 12z" fill="#2a1d16"/>`:''}
+  <rect x="710" y="564" width="290" height="176" fill="${p.desk}"/>
+  <rect x="710" y="564" width="290" height="40" fill="${p.dk2}"/>
+  <rect x="740" y="630" width="230" height="6" rx="3" fill="${p.wood}" opacity=".7"/>
+  <ellipse cx="855" cy="744" rx="170" ry="10" fill="#000" opacity="${p.sh*.8}"/>
+  ${ppl}
+</svg>`;
+}
+document.querySelectorAll('[data-scene]').forEach(el=>{
+  el.className='scene';
+  el.innerHTML=scene(el.dataset.scene,el.dataset.people||'')+`<div class="totem"><div class="tb"><div class="scr">${SCR[el.dataset.screen]()}</div></div><div class="nk"></div><div class="ft"></div></div>`;
+  el.setAttribute('role','img');
+  el.setAttribute('aria-label','Recepção de igreja com um totem vertical mostrando a tela do Acolhe');
+});
+
+/* ---------- módulos ---------- */
+const mods=[
+  ['church','Nossa igreja','Quem somos, visão, valores e versículo.'],
+  ['crown','Nossa liderança','Pastores e líderes com foto e uma breve apresentação.'],
+  ['clock','Cultos','Horários da semana, com destaque para o que está acontecendo agora.'],
+  ['cal','Eventos','Próximos eventos com data, local e inscrição na hora.'],
+  ['users','Grupos de Vida','Grupos por bairro e público, com “Quero participar”.'],
+  ['star','Ministérios','Áreas de serviço para quem quer ser voluntário.'],
+  ['user','Sou visitante','A ficha que faz a equipe de recepção ligar no dia seguinte.'],
+  ['drop','Batismo','Inscrição para a próxima turma de batismo.'],
+  ['book','Escola da Palavra','Cursos e turmas com inscrição.'],
+  ['heart','Pedidos de oração','Com nome ou de forma anônima, para quem ainda tem vergonha de pedir.'],
+  ['qr','Dízimos e ofertas','QR Code Pix gerado pelo sistema e chave para copiar.'],
+  ['quote','Testemunhos','Histórias reais da igreja que inspiram quem está chegando.'],
+  ['phone','Fale conosco','Endereço, telefone, WhatsApp e e-mail.'],
+  ['share','Redes sociais','QR Codes para Instagram, YouTube, WhatsApp e site.']
+];
+document.getElementById('mods').innerHTML=mods.map(([k,t,d])=>`<li><span class="i">${ic(k)}</span><div><b>${t}</b><span>${d}</span></div></li>`).join('');
+
+const feats=[
+  ['inbox','Uma caixa de entrada só','Visitantes, inscrições e pedidos de oração organizados num lugar, com histórico de quem já foi atendido.'],
+  ['bell','O aviso chega ao líder certo','Inscrição no Encontro de Casais avisa o ministério de casais. Ninguém fica esperando “alguém ver”.'],
+  ['pal','Com a identidade da sua igreja','Cores, logo e artes da igreja. Quem olha para o totem vê a sua casa, não um sistema genérico.'],
+  ['tab','Vertical ou horizontal','Vocês escolhem o formato que cabe na recepção. As telas se ajustam sozinhas.'],
+  ['wifi','Não para se a internet cair','O conteúdo fica no próprio aparelho. Inscrições feitas sem conexão são enviadas quando ela volta, sem duplicar.'],
+  ['shield','Dados protegidos','Cada igreja é isolada no banco de dados, e o consentimento de cada pessoa fica registrado.'],
+  ['edit','Conteúdo pelo painel','Mudou o horário do culto? Abriu um evento? A secretaria atualiza em minutos, sem técnico.']
+];
+document.getElementById('feats').innerHTML=feats.map(([k,t,d])=>`<div>${ic(k)}<h3>${t}</h3><p>${d}</p></div>`).join('');
+
+const faq=[
+  ['Minha igreja é pequena. Faz sentido?','Faz ainda mais. Em igreja pequena a recepção costuma ser uma ou duas pessoas — e o totem é quem atende enquanto elas abraçam quem chegou. Vocês ativam só os módulos que usam.'],
+  ['Que equipamento eu preciso?','Um tablet Android em modo quiosque, num pedestal ou suporte de parede, vertical ou horizontal. Ajudamos a escolher o equipamento certo para o espaço da sua recepção.'],
+  ['E se a internet cair no meio do culto?','O totem continua mostrando tudo. Formulários sem limite de vagas ficam guardados e são enviados quando a conexão volta. Eventos com vagas limitadas avisam que há uma instabilidade momentânea, para não prometer vaga que não existe.'],
+  ['Os membros mais velhos vão conseguir usar?','As telas foram pensadas para toque: botões grandes, letras grandes, poucas etapas. Se a pessoa não tocar por um minuto, o totem volta sozinho para a tela inicial.'],
+  ['Os dados das pessoas ficam seguros?','Cada igreja enxerga apenas os seus dados, com isolamento direto no banco de dados. Ao deixar o contato, a pessoa aceita os termos, e esse consentimento fica registrado.'],
+  ['Quem atualiza o conteúdo?','A própria igreja, pelo painel administrativo. Dá para dar acesso a líderes de ministério só para os módulos deles.']
+];
+document.getElementById('faq').innerHTML=faq.map(([q,a],i)=>`<details${i?'':' open'}><summary>${q}</summary><p>${a}</p></details>`).join('');
+}
+</script>
+</body>
+</html>
