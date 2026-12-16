@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { auth } from "@/lib/auth";
+import { ACCOUNT_DISABLED, auth } from "@/lib/auth";
 import { homePathFor } from "@/lib/session";
 
 export type SignInState = { error?: string; email?: string };
@@ -26,6 +26,9 @@ export async function signIn(_previous: SignInState, formData: FormData): Promis
     isSuperAdmin = Boolean(result.user.isSuperAdmin);
   } catch (error) {
     if (isAPIError(error)) {
+      if (error.body?.code === ACCOUNT_DISABLED) {
+        return { error: "Esta conta foi desativada. Fale com o administrador da plataforma.", email };
+      }
       return error.status === "TOO_MANY_REQUESTS"
         ? { error: "Muitas tentativas. Aguarde um pouco e tente de novo.", email }
         : { error: "E-mail ou senha incorretos.", email };

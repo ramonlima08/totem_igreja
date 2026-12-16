@@ -225,3 +225,14 @@ drizzle/                # migrations SQL versionadas
   painel; o super admin roda com `platform` ligado (sem isso a RLS bloquearia no Neon).
 - Rotas: área geral em `(admin)/admin/(geral)` (lista de igrejas, alterar senha); cada igreja tem
   layout próprio com navegação em `admin/igrejas/[slug]`.
+
+## Plataforma (`/platform`)
+
+- **Usuários** (módulo `users`, `/platform/usuarios`): lista com busca por nome ou e-mail (igrejas e papel de
+  cada um), criar conta (senha definida ou provisória gerada e mostrada uma vez) com vínculo opcional a uma
+  igreja, editar nome e e-mail, dar ou tirar super admin, redefinir senha (provisória; encerra as sessões),
+  desativar/reativar e remover. Vínculos com igrejas: adicionar, trocar o papel (inclusive responsável) e remover.
+- Regras nos casos de uso: ninguém altera o próprio acesso; a plataforma sempre mantém um super admin ativo;
+  igreja nunca fica sem responsável (trocar papel, tirar vínculo ou remover a conta).
+- **Conta desativada** (`users.disabled_at`): as sessões são apagadas e o hook
+  `databaseHooks.session.create.before` do Better Auth recusa novo login (`ACCOUNT_DISABLED`).

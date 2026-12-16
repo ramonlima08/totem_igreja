@@ -113,6 +113,13 @@
       "when": 1797276498413,
       "tag": "0015_rls_ajustes_totem",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797385753658,
+      "tag": "0016_usuarios_desativados",
+      "breakpoints": true
     }
   ]
 }

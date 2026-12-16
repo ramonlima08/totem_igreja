@@ -12,6 +12,8 @@ export const users = pgTable("users", {
   image: text("image"),
   phone: text("phone"),
   isSuperAdmin: boolean("is_super_admin").default(false).notNull(),
+  /** Conta desativada pela plataforma: não entra mais (sessões apagadas, login recusado). */
+  disabledAt: timestampTz("disabled_at"),
   ...timestamps,
 });
 
