@@ -9,7 +9,7 @@ import { BrandMark } from "@/shared/ui/brand-mark";
 
 import { Clock } from "./clock";
 import { dayLabel, formatEventDate, formatTime, nextService } from "./format";
-import { fitFor, stretchOf, useScreenAspect } from "./kiosk-image";
+import { fitFor, stretchOf, useCompactScreen, useScreenAspect } from "./kiosk-image";
 import { THEME_GRADIENT } from "./theme";
 
 const SLIDE_MS = 8000;
@@ -26,6 +26,13 @@ const ART_GRADIENT = "from-brand-950 via-brand-900 to-brand-700";
  */
 const ART_FILL_STRETCH = 1.04;
 const ART_FULL_SCREEN_STRETCH = 1.3;
+
+/**
+ * No celular a capa do culto/evento sempre toma a tela inteira. Até essa diferença de formato
+ * ela preenche (corte nas bordas); acima disso (foto horizontal num celular em pé) aparece
+ * inteira sobre uma cópia desfocada dela mesma, sem cortar o texto da arte.
+ */
+const PHONE_FILL_STRETCH = 1.5;
 
 /** Proporção da tela antes de medir o aparelho (renderização no servidor). */
 const DEFAULT_ASPECT: Record<KioskOrientation, number> = { landscape: 16 / 9, portrait: 9 / 16 };
@@ -58,6 +65,7 @@ export function Standby({ snapshot, onWake }: { snapshot: KioskSnapshot; onWake:
   const [index, setIndex] = useState(0);
   const slide = slides[index % slides.length];
   const screenAspect = useScreenAspect() ?? DEFAULT_ASPECT[tenant.orientation];
+  const phone = useCompactScreen();
 
   const step = (delta: number) => setIndex((current) => (current + delta + slides.length) % slides.length);
 
@@ -77,24 +85,26 @@ export function Standby({ snapshot, onWake }: { snapshot: KioskSnapshot; onWake:
         className="absolute inset-0 block text-left"
       >
         <div key={index} className="absolute inset-0 animate-slide-in">
-          <SlideView slide={slide} tenantName={tenant.name} screenAspect={screenAspect} />
+          <SlideView slide={slide} tenantName={tenant.name} screenAspect={screenAspect} phone={phone} />
         </div>
         {/* Escurece topo e base para o relógio e o convite ao toque ficarem legíveis sobre fotos. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-linear-to-b from-black/45 to-transparent" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-black/45 to-transparent" />
 
-        <header className="absolute inset-x-0 top-0 flex items-start justify-between p-8 lg:p-12">
-          <div className="flex items-center gap-4">
-            <BrandMark size={56} />
-            <div>
-              <p className="text-2xl font-extrabold tracking-tight">{tenant.name}</p>
-              <p className="text-sm font-semibold tracking-[0.25em] text-accent-300 uppercase">Seja bem-vindo</p>
+        <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-8 max-sm:p-5 lg:p-12">
+          <div className="flex min-w-0 items-center gap-4 max-sm:gap-3">
+            <span className="shrink-0 max-sm:[&>svg]:size-10">
+              <BrandMark size={56} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-2xl font-extrabold tracking-tight max-sm:text-lg max-sm:leading-tight">{tenant.name}</p>
+              <p className="text-sm font-semibold tracking-[0.25em] text-accent-300 uppercase max-sm:text-[0.65rem] max-sm:tracking-[0.2em]">Seja bem-vindo</p>
             </div>
           </div>
-          <Clock timezone={tenant.timezone} showDate className="text-right text-6xl font-extrabold lg:text-7xl" />
+          <Clock timezone={tenant.timezone} showDate className="shrink-0 text-right text-6xl font-extrabold max-sm:text-4xl lg:text-7xl" />
         </header>
 
-        <footer className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-6 p-8 lg:p-12">
+        <footer className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-6 p-8 max-sm:gap-4 max-sm:p-5 max-sm:pb-8 lg:p-12">
           <div className="flex gap-2" aria-hidden="true">
             {slides.map((_, dot) => (
               <span
@@ -111,8 +121,8 @@ export function Standby({ snapshot, onWake }: { snapshot: KioskSnapshot; onWake:
               </span>
             ))}
           </div>
-          <span className="inline-flex animate-breathe items-center gap-3 rounded-full bg-white px-8 py-4 text-xl font-bold text-brand-800 shadow-2xl shadow-black/30">
-            <Hand className="size-7 text-accent-500" aria-hidden="true" />
+          <span className="inline-flex animate-breathe items-center gap-3 rounded-full bg-white px-8 py-4 text-xl font-bold text-brand-800 shadow-2xl shadow-black/30 max-sm:px-6 max-sm:py-3 max-sm:text-base">
+            <Hand className="size-7 text-accent-500 max-sm:size-5" aria-hidden="true" />
             Toque na tela para começar
           </span>
         </footer>
@@ -135,14 +145,14 @@ function SlideArrow({ side, label, onClick }: { side: "left" | "right"; label: s
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`absolute top-1/2 grid size-16 -translate-y-1/2 place-items-center rounded-full bg-black/30 text-white ring-1 ring-white/30 backdrop-blur-sm transition-transform active:scale-90 lg:size-20 ${side === "left" ? "left-4 lg:left-6" : "right-4 lg:right-6"}`}
+      className={`absolute top-1/2 grid size-16 -translate-y-1/2 place-items-center rounded-full bg-black/30 text-white ring-1 ring-white/30 backdrop-blur-sm transition-transform active:scale-90 max-sm:size-11 lg:size-20 ${side === "left" ? "left-4 max-sm:left-2 lg:left-6" : "right-4 max-sm:right-2 lg:right-6"}`}
     >
-      <Icon className="size-9 lg:size-11" aria-hidden="true" />
+      <Icon className="size-9 max-sm:size-7 lg:size-11" aria-hidden="true" />
     </button>
   );
 }
 
-function SlideView({ slide, tenantName, screenAspect }: { slide: Slide; tenantName: string; screenAspect: number }) {
+function SlideView({ slide, tenantName, screenAspect, phone }: { slide: Slide; tenantName: string; screenAspect: number; phone: boolean }) {
   if (slide.kind === "art") return <ArtSlide image={slide.image} screenAspect={screenAspect} />;
 
   const gradient = slide.kind === "event" ? slide.gradient : slide.kind === "service" ? SERVICE_GRADIENT : WELCOME_GRADIENT;
@@ -154,10 +164,13 @@ function SlideView({ slide, tenantName, screenAspect }: { slide: Slide; tenantNa
     return (
       <div className={`relative h-full w-full bg-linear-to-br ${gradient}`}>
         <Decor />
-        <div className="relative flex h-full flex-col justify-center px-24 pt-32 pb-44 lg:px-32">{text}</div>
+        <div className="relative flex h-full flex-col justify-center px-24 pt-32 pb-44 max-sm:px-6 max-sm:pt-28 max-sm:pb-40 lg:px-32">{text}</div>
       </div>
     );
   }
+
+  // Celular: a imagem toma a tela inteira, com o texto sobre ela.
+  if (phone) return <PhoneCoverSlide cover={cover} screenAspect={screenAspect} text={text} />;
 
   // Imagem no formato da tela: ocupa tudo, com o texto sobre ela.
   if (fitFor(cover, screenAspect) === "cover") {
@@ -188,6 +201,37 @@ function SlideView({ slide, tenantName, screenAspect }: { slide: Slide; tenantNa
   );
 }
 
+function PhoneCoverSlide({ cover, screenAspect, text }: { cover: KioskImage; screenAspect: number; text: React.ReactNode }) {
+  // Formato parecido com o do celular: a imagem preenche a tela e o texto fica sobre ela.
+  if (stretchOf(cover, screenAspect) <= PHONE_FILL_STRETCH) {
+    return (
+      <div className="relative h-full w-full overflow-hidden bg-brand-950">
+        {/* eslint-disable-next-line @next/next/no-img-element -- imagem já comprimida no envio */}
+        <img src={cover.url} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/85 via-black/25 via-45% to-transparent" />
+        <div className="relative flex h-full flex-col justify-end px-6 pt-28 pb-40">{text}</div>
+      </div>
+    );
+  }
+
+  // Formato diferente (ex.: arte horizontal num celular em pé): a arte aparece inteira, com o
+  // texto embaixo, e uma cópia desfocada dela mesma preenche o resto da tela.
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-brand-950">
+      {/* eslint-disable-next-line @next/next/no-img-element -- mesma imagem, desfocada, como fundo */}
+      <img src={cover.url} alt="" draggable={false} aria-hidden="true" className="absolute inset-0 size-full scale-125 object-cover opacity-80 blur-2xl" />
+      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-black/30 via-black/10 to-black/80" />
+      <div className="relative flex h-full flex-col pt-24 pb-40">
+        <div className="relative min-h-0 flex-1">
+          {/* eslint-disable-next-line @next/next/no-img-element -- imagem já comprimida no envio */}
+          <img src={cover.url} alt="" draggable={false} className="absolute inset-0 size-full object-contain drop-shadow-2xl" />
+        </div>
+        <div className="shrink-0 px-6 pt-6">{text}</div>
+      </div>
+    </div>
+  );
+}
+
 /** Arte pronta da igreja: tela cheia quando tem o formato da tela; senão inteira, sobre o fundo da igreja. */
 function ArtSlide({ image, screenAspect }: { image: KioskImage; screenAspect: number }) {
   const stretch = stretchOf(image, screenAspect);
@@ -208,16 +252,16 @@ function ArtSlide({ image, screenAspect }: { image: KioskImage; screenAspect: nu
 
 /** compact: título menor quando divide a tela com a imagem. */
 function SlideText({ slide, tenantName, compact }: { slide: Exclude<Slide, { kind: "art" }>; tenantName: string; compact: boolean }) {
-  const heading = compact ? "text-5xl lg:text-6xl" : "text-6xl lg:text-8xl";
+  const heading = compact ? "text-5xl max-sm:text-3xl lg:text-6xl" : "text-6xl max-sm:text-4xl lg:text-8xl";
   return (
     <>
       {slide.kind === "welcome" && (
         <div className="max-w-4xl">
-          <p className="animate-rise text-2xl font-semibold text-accent-300">Que alegria ter você aqui!</p>
-          <h1 className={`mt-4 animate-rise leading-[1.05] font-extrabold [animation-delay:120ms] ${heading}`}>
+          <p className="animate-rise text-2xl font-semibold text-accent-300 max-sm:text-lg">Que alegria ter você aqui!</p>
+          <h1 className={`mt-4 animate-rise leading-[1.05] font-extrabold max-sm:mt-3 [animation-delay:120ms] ${heading}`}>
             Você faz parte da família {tenantName}
           </h1>
-          <p className="mt-6 max-w-2xl animate-rise text-2xl text-white/80 [animation-delay:240ms]">
+          <p className="mt-6 max-w-2xl animate-rise text-2xl text-white/80 [animation-delay:240ms] max-sm:mt-4 max-sm:text-lg">
             Conheça nossos cultos, eventos e ministérios. Toque na tela e descubra seu lugar.
           </p>
         </div>
@@ -226,20 +270,20 @@ function SlideText({ slide, tenantName, compact }: { slide: Exclude<Slide, { kin
       {slide.kind === "service" && (
         <div className="max-w-4xl">
           <Label>Próximo culto</Label>
-          <h1 className={`mt-4 animate-rise leading-[1.05] font-extrabold [animation-delay:120ms] ${heading}`}>{slide.title}</h1>
+          <h1 className={`mt-4 animate-rise leading-[1.05] font-extrabold max-sm:mt-3 [animation-delay:120ms] ${heading}`}>{slide.title}</h1>
           <Meta icon={<Clock3 />} delay={240}>
             {slide.when}
           </Meta>
           {slide.location ? <Meta icon={<MapPin />} delay={320}>{slide.location}</Meta> : null}
-          {slide.description ? <p className="mt-6 animate-rise text-2xl text-white/75 [animation-delay:400ms]">{slide.description}</p> : null}
+          {slide.description ? <p className="mt-6 animate-rise text-2xl text-white/75 [animation-delay:400ms] max-sm:mt-4 max-sm:text-lg">{slide.description}</p> : null}
         </div>
       )}
 
       {slide.kind === "event" && (
         <div className="max-w-4xl">
           <Label>{slide.label}</Label>
-          <h1 className={`mt-4 animate-rise leading-[1.05] font-extrabold [animation-delay:120ms] ${heading}`}>{slide.title}</h1>
-          {slide.summary ? <p className="mt-6 animate-rise text-2xl text-white/85 [animation-delay:200ms] lg:text-3xl">{slide.summary}</p> : null}
+          <h1 className={`mt-4 animate-rise leading-[1.05] font-extrabold max-sm:mt-3 [animation-delay:120ms] ${heading}`}>{slide.title}</h1>
+          {slide.summary ? <p className="mt-6 animate-rise text-2xl text-white/85 [animation-delay:200ms] max-sm:mt-3 max-sm:line-clamp-3 max-sm:text-base lg:text-3xl">{slide.summary}</p> : null}
           {slide.when ? <Meta icon={<CalendarDays />} delay={280}>{slide.when}</Meta> : null}
           {slide.location ? <Meta icon={<MapPin />} delay={360}>{slide.location}</Meta> : null}
         </div>
@@ -250,7 +294,7 @@ function SlideText({ slide, tenantName, compact }: { slide: Exclude<Slide, { kin
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex animate-rise rounded-full bg-white/15 px-5 py-2 text-lg font-bold tracking-[0.2em] text-accent-200 uppercase">
+    <span className="inline-flex animate-rise rounded-full bg-white/15 px-5 py-2 text-lg font-bold tracking-[0.2em] text-accent-200 uppercase max-sm:px-4 max-sm:py-1.5 max-sm:text-xs">
       {children}
     </span>
   );
@@ -258,8 +302,8 @@ function Label({ children }: { children: React.ReactNode }) {
 
 function Meta({ icon, delay, children }: { icon: React.ReactNode; delay: number; children: React.ReactNode }) {
   return (
-    <p className="mt-5 flex animate-rise items-center gap-3 text-2xl font-semibold lg:text-3xl" style={{ animationDelay: `${delay}ms` }}>
-      <span className="text-accent-300 [&>svg]:size-8" aria-hidden="true">{icon}</span>
+    <p className="mt-5 flex animate-rise items-center gap-3 text-2xl font-semibold max-sm:mt-3 max-sm:gap-2 max-sm:text-base lg:text-3xl" style={{ animationDelay: `${delay}ms` }}>
+      <span className="text-accent-300 [&>svg]:size-8 max-sm:[&>svg]:size-5" aria-hidden="true">{icon}</span>
       {children}
     </p>
   );

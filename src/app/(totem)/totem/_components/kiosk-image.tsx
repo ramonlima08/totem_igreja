@@ -40,6 +40,18 @@ export function useScreenAspect(): number | null {
   );
 }
 
+/** Tela de celular: o lado menor abaixo disso (tablets e totens ficam acima). */
+const COMPACT_SCREEN_PX = 640;
+
+/** Celular? false no servidor e em tablets/totens. */
+export function useCompactScreen(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => Math.min(window.innerWidth, window.innerHeight) < COMPACT_SCREEN_PX,
+    () => false,
+  );
+}
+
 type FramedProps = {
   image: KioskImage;
   /** Proporção do espaço (largura ÷ altura). */
