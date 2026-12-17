@@ -57,8 +57,14 @@ export function ItemForm({ slug, moduleSlug, moduleTitle, id, initial, initialCo
     setError(null);
     startTransition(async () => {
       const result = await saveItemAction(slug, moduleSlug, id, { ...values, coverMediaId: cover?.id ?? null });
-      if (result.ok) router.push(listHref);
-      else setError({ message: result.message, field: result.field });
+      if (result.ok) {
+        // O Next preserva o estado da página ao navegar de volta; sem isto, "novo" reabre preenchido.
+        if (!id) {
+          setValues(initial);
+          setCover(initialCover);
+        }
+        router.push(listHref);
+      } else setError({ message: result.message, field: result.field });
     });
   }
 
