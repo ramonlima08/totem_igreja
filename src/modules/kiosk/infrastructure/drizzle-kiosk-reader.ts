@@ -21,6 +21,7 @@ import {
 } from "@/db/schema";
 import { isEventTheme } from "@/shared/kernel/event-themes";
 import { DEFAULT_KIOSK_ORIENTATION } from "@/shared/kernel/kiosk-orientation";
+import { qrKindOf } from "@/shared/kernel/qr-kinds";
 
 import type { KioskReader, KioskTenant, RawModule, RawSnapshot, SubmissionTarget } from "../domain/ports";
 import type { KioskImage, KioskItem } from "../domain/snapshot";
@@ -130,8 +131,17 @@ export class DrizzleKioskReader implements KioskReader {
             return { ...base, type: "enrollable", items: of(content.items) };
           case "directory":
             return { ...base, type: "directory", groups: of(content.groups) };
-          case "qrcodes":
-            return { ...base, type: "qrcodes", links: of(content.links), pix: of(content.pix) };
+          case "qrcodes": {
+            // Cada módulo mostra só a sua variante: Pix (dízimos) ou links (redes sociais).
+            const qrKind = qrKindOf(module);
+            return {
+              ...base,
+              type: "qrcodes",
+              qrKind,
+              links: qrKind === "links" ? of(content.links) : [],
+              pix: qrKind === "pix" ? of(content.pix) : [],
+            };
+          }
           case "media":
             return { ...base, type: "media", testimonies: of(content.testimonies) };
           case "form":

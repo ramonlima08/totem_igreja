@@ -54,8 +54,8 @@ export const DEFAULT_MODULES: readonly DefaultModule[] = [
   { slug: "batismo", title: "Batismo", subtitle: "Dê o próximo passo", icon: "droplets", moduleType: "enrollable", formSchema: ENROLLMENT_FORM },
   { slug: "escola-da-palavra", title: "Escola da Palavra", subtitle: "Cursos e turmas", icon: "book-open", moduleType: "enrollable", formSchema: ENROLLMENT_FORM },
   { slug: "pedidos-de-oracao", title: "Pedidos de oração", subtitle: "Vamos orar por você", icon: "heart-handshake", moduleType: "form", formSchema: PRAYER_FORM, config: { submissionKind: "prayer" } },
-  { slug: "dizimos-e-ofertas", title: "Dízimos e ofertas", subtitle: "Contribua via Pix", icon: "qr-code", moduleType: "qrcodes" },
+  { slug: "dizimos-e-ofertas", title: "Dízimos e ofertas", subtitle: "Contribua via Pix", icon: "qr-code", moduleType: "qrcodes", config: { qrKind: "pix" } },
   { slug: "testemunhos", title: "Testemunhos", subtitle: "Histórias de fé", icon: "play-circle", moduleType: "media" },
   { slug: "fale-conosco", title: "Fale conosco", subtitle: "Endereço e contatos", icon: "message-circle", moduleType: "page" },
-  { slug: "redes-sociais", title: "Redes sociais", subtitle: "Siga a igreja", icon: "share", moduleType: "qrcodes" },
+  { slug: "redes-sociais", title: "Redes sociais", subtitle: "Siga a igreja", icon: "share", moduleType: "qrcodes", config: { qrKind: "links" } },
 ];

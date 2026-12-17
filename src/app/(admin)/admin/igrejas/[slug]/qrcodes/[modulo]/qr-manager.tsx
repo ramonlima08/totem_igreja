@@ -31,9 +31,6 @@ export function QrManager({ slug, board }: { slug: string; board: QrBoard }) {
     setEditing(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  // Dízimos começam pelo Pix; redes sociais, pelos links.
-  const pixFirst = pix.length > 0 || (links.length === 0 && /d[ií]zimo|oferta|pix/i.test(module.title));
-
   const pixSection = (
     <Section
       key="pix"
@@ -112,13 +109,13 @@ export function QrManager({ slug, board }: { slug: string; board: QrBoard }) {
           Você pode ver esta tela, mas não tem permissão para alterá-la. Fale com o responsável pela igreja.
         </p>
       ) : null}
-      {editing?.entity === "link" ? (
+      {editing?.entity === "link" && module.qrKind === "links" ? (
         <LinkForm key={editing.id ?? "novo"} slug={slug} moduleSlug={module.slug} id={editing.id} initial={editing.initial} onDone={() => setEditing(null)} />
       ) : null}
-      {editing?.entity === "pix" ? (
+      {editing?.entity === "pix" && module.qrKind === "pix" ? (
         <PixForm key={editing.id ?? "novo"} slug={slug} moduleSlug={module.slug} id={editing.id} initial={editing.initial} onDone={() => setEditing(null)} />
       ) : null}
-      {pixFirst ? [pixSection, linkSection] : [linkSection, pixSection]}
+      {module.qrKind === "pix" ? pixSection : linkSection}
     </div>
   );
 }

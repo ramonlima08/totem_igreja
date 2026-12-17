@@ -7,6 +7,7 @@ import type { PixKey, PixKeyInput, QrLink, QrLinkInput } from "./qrcodes";
 import type { Schedule, ScheduleInput, ScheduleModule } from "./schedule";
 import type { StandbySlide, StandbySlideInput } from "./standby";
 import type { KioskOrientation } from "@/shared/kernel/kiosk-orientation";
+import type { QrKind } from "@/shared/kernel/qr-kinds";
 import type { ContentScope } from "./scope";
 
 /** Módulo de conteúdo da igreja (o "dono" de uma lista de cultos, itens…). */
@@ -89,10 +90,13 @@ export interface PageRepository {
 /** Lista de um módulo de QR Codes: links (redes sociais) ou chaves Pix. */
 export type QrEntity = "link" | "pix";
 
+/** Módulo de QR Codes com a sua variante: Pix (dízimos) ou links (redes sociais). */
+export type QrModule = ContentModule & { qrKind: QrKind };
+
 export interface QrRepository {
   /** Módulos de QR Codes (tipo "qrcodes") na ordem do menu. */
-  listModules(scope: ContentScope): Promise<ContentModule[]>;
-  findModule(scope: ContentScope, moduleSlug: string): Promise<ContentModule | null>;
+  listModules(scope: ContentScope): Promise<QrModule[]>;
+  findModule(scope: ContentScope, moduleSlug: string): Promise<QrModule | null>;
   links(scope: ContentScope, moduleId: string): Promise<QrLink[]>;
   pixKeys(scope: ContentScope, moduleId: string): Promise<PixKey[]>;
   createLink(scope: ContentScope, moduleId: string, input: QrLinkInput): Promise<string>;

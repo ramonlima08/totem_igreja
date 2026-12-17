@@ -29,7 +29,11 @@ async function QrCodes({ params }: Pick<Props, "params">) {
     <>
       <PageHeader
         title={board.module.title}
-        description="Chaves Pix e links com QR Code. Confira cada QR Code com o celular antes de deixar no totem."
+        description={
+          board.module.qrKind === "pix"
+            ? "Chaves Pix para dízimos e ofertas. Confira cada QR Code com o app do banco antes de deixar no totem."
+            : "Redes sociais e links com QR Code. Confira cada QR Code com o celular antes de deixar no totem."
+        }
       />
       <QrManager slug={access.tenant.slug} board={board} />
     </>

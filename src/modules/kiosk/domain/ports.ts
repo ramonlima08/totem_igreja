@@ -1,4 +1,5 @@
 import type { FormSchema, ModuleTypeKey } from "@/shared/kernel/module-types";
+import type { QrKind } from "@/shared/kernel/qr-kinds";
 
 import type { KioskModule, KioskSnapshot, ModuleBase, QrLink } from "./snapshot";
 import type { SubmissionKind, SubmissionRecord } from "./submission";
@@ -17,7 +18,7 @@ export type RawPix = {
 };
 
 /** Módulo de QR Codes antes de desenhar os códigos. */
-export type RawQrModule = ModuleBase<"qrcodes"> & { links: Omit<QrLink, "qrSvg">[]; pix: RawPix[] };
+export type RawQrModule = ModuleBase<"qrcodes"> & { qrKind: QrKind; links: Omit<QrLink, "qrSvg">[]; pix: RawPix[] };
 
 export type RawModule = Exclude<KioskModule, { type: "qrcodes" }> | RawQrModule;
 

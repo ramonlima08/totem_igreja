@@ -205,14 +205,12 @@ export function MediaView({ testimonies }: { testimonies: Testimony[] }) {
 
 // ------------------------------------------------------------- QR Codes
 
-export function QrCodesView({ links, pix }: { links: QrLink[]; pix: PixOption[] }) {
+export function PixView({ pix }: { pix: PixOption[] }) {
   const [selectedPix, setSelectedPix] = useState(0);
   const current = pix[selectedPix];
-  if (!current && links.length === 0) return <Empty message="Em breve." />;
+  if (!current) return <Empty message="Em breve." />;
 
   return (
-    <div className="space-y-8">
-      {current ? (
         <section className="grid animate-rise items-center gap-8 rounded-[1.75rem] bg-white p-8 shadow-sm ring-1 ring-brand-100/70 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div>
             {pix.length > 1 ? (
@@ -258,9 +256,13 @@ export function QrCodesView({ links, pix }: { links: QrLink[]; pix: PixOption[] 
             </p>
           </div>
         </section>
-      ) : null}
+  );
+}
 
-      {links.length > 0 ? (
+export function LinksView({ links }: { links: QrLink[] }) {
+  if (links.length === 0) return <Empty message="Em breve." />;
+
+  return (
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {links.map((link, index) => (
             <li key={link.id} className={`${card} animate-rise text-center`} style={rise(index)}>
@@ -273,7 +275,5 @@ export function QrCodesView({ links, pix }: { links: QrLink[]; pix: PixOption[] 
             </li>
           ))}
         </ul>
-      ) : null}
-    </div>
   );
 }

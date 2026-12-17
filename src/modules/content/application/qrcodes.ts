@@ -6,7 +6,7 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 
 import { ContentErrors } from "../domain/errors";
 import { moveInOrder, type MoveDirection } from "../domain/menu";
-import type { ContentModule, ModulePermissions, QrEntity, QrRepository } from "../domain/ports";
+import type { ModulePermissions, QrEntity, QrModule, QrRepository } from "../domain/ports";
 import { validateLink, validatePixKey, type PixKey, type PixKeyInput, type QrLink, type QrLinkInput } from "../domain/qrcodes";
 import { scopeOf } from "../domain/scope";
 import { mayEditModule } from "./content-guard";
@@ -16,10 +16,10 @@ type Deps = { qr: QrRepository; permissions: ModulePermissions };
 /** Cada item vem com o QR Code que o totem vai mostrar, para conferir antes. */
 export type QrLinkView = QrLink & { qrSvg: string };
 export type PixKeyView = PixKey & { copyPaste: string; qrSvg: string };
-export type QrBoard = { module: ContentModule; links: QrLinkView[]; pix: PixKeyView[]; canEdit: boolean };
+export type QrBoard = { module: QrModule; links: QrLinkView[]; pix: PixKeyView[]; canEdit: boolean };
 
 export function makeListQrModules({ qr }: Pick<Deps, "qr">) {
-  return function listQrModules(access: ChurchAccess): Promise<ContentModule[]> {
+  return function listQrModules(access: ChurchAccess): Promise<QrModule[]> {
     return qr.listModules(scopeOf(access));
   };
 }
@@ -29,9 +29,10 @@ export function makeGetQrBoard({ qr, permissions, renderer }: Deps & { renderer:
     const scope = scopeOf(access);
     const qrModule = await qr.findModule(scope, moduleSlug);
     if (!qrModule) return null;
+    // Cada módulo cuida só da sua variante: Pix ou links.
     const [links, keys, canEdit] = await Promise.all([
-      qr.links(scope, qrModule.id),
-      qr.pixKeys(scope, qrModule.id),
+      qrModule.qrKind === "links" ? qr.links(scope, qrModule.id) : [],
+      qrModule.qrKind === "pix" ? qr.pixKeys(scope, qrModule.id) : [],
       mayEditModule(permissions, access, qrModule.id),
     ]);
     const [linkViews, pixViews] = await Promise.all([
@@ -52,9 +53,17 @@ export function makeGetQrBoard({ qr, permissions, renderer }: Deps & { renderer:
   };
 }
 
-async function editable({ qr, permissions }: Deps, access: ChurchAccess, moduleSlug: string): Promise<Result<ContentModule, DomainError>> {
+const KIND_OF_ENTITY: Record<QrEntity, QrModule["qrKind"]> = { link: "links", pix: "pix" };
+
+async function editable(
+  { qr, permissions }: Deps,
+  access: ChurchAccess,
+  moduleSlug: string,
+  entity: QrEntity,
+): Promise<Result<QrModule, DomainError>> {
   const qrModule = await qr.findModule(scopeOf(access), moduleSlug);
   if (!qrModule) return err(ContentErrors.contentModuleNotFound());
+  if (qrModule.qrKind !== KIND_OF_ENTITY[entity]) return err(ContentErrors.wrongQrKind(qrModule.qrKind));
   if (!(await mayEditModule(permissions, access, qrModule.id))) return err(ContentErrors.forbidden());
   return ok(qrModule);
 }
@@ -66,7 +75,7 @@ export function makeSaveQrLink(deps: Deps) {
     id: string | null,
     input: QrLinkInput,
   ): Promise<Result<string, DomainError>> {
-    const target = await editable(deps, access, moduleSlug);
+    const target = await editable(deps, access, moduleSlug, "link");
     if (!target.ok) return target;
     const valid = validateLink(input);
     if (!valid.ok) return valid;
@@ -83,7 +92,7 @@ export function makeSavePixKey(deps: Deps) {
     id: string | null,
     input: PixKeyInput,
   ): Promise<Result<string, DomainError>> {
-    const target = await editable(deps, access, moduleSlug);
+    const target = await editable(deps, access, moduleSlug, "pix");
     if (!target.ok) return target;
     const valid = validatePixKey(input);
     if (!valid.ok) return valid;
@@ -95,7 +104,7 @@ export function makeSavePixKey(deps: Deps) {
 
 export function makeDeleteQrEntry(deps: Deps) {
   return async function deleteQrEntry(access: ChurchAccess, moduleSlug: string, entity: QrEntity, id: string): Promise<Result<void, DomainError>> {
-    const target = await editable(deps, access, moduleSlug);
+    const target = await editable(deps, access, moduleSlug, entity);
     if (!target.ok) return target;
     return (await deps.qr.remove(scopeOf(access), target.value.id, entity, id)) ? ok(undefined) : err(ContentErrors.qrEntryNotFound());
   };
@@ -109,7 +118,7 @@ export function makeMoveQrEntry(deps: Deps) {
     id: string,
     direction: MoveDirection,
   ): Promise<Result<void, DomainError>> {
-    const target = await editable(deps, access, moduleSlug);
+    const target = await editable(deps, access, moduleSlug, entity);
     if (!target.ok) return target;
     const scope = scopeOf(access);
     const list = entity === "link" ? await deps.qr.links(scope, target.value.id) : await deps.qr.pixKeys(scope, target.value.id);

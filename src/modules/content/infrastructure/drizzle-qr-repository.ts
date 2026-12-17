@@ -2,29 +2,35 @@ import { and, asc, eq, max } from "drizzle-orm";
 
 import type { RunInContext } from "@/db/context";
 import { pixKeys, qrLinks, tenantModules } from "@/db/schema";
+import { qrKindOf } from "@/shared/kernel/qr-kinds";
 
-import type { ContentModule, QrEntity, QrRepository } from "../domain/ports";
+import type { QrEntity, QrModule, QrRepository } from "../domain/ports";
 import type { PixKey, PixKeyInput, QrLink, QrLinkInput } from "../domain/qrcodes";
 import type { ContentScope } from "../domain/scope";
 
 const POSITION_STEP = 10;
-const moduleColumns = { id: tenantModules.id, slug: tenantModules.slug, title: tenantModules.title };
+const moduleColumns = { id: tenantModules.id, slug: tenantModules.slug, title: tenantModules.title, config: tenantModules.config };
+const toQrModule = ({ config, ...module }: { id: string; slug: string; title: string; config: Record<string, unknown> }): QrModule => ({
+  ...module,
+  qrKind: qrKindOf({ ...module, config }),
+});
 const tableOf = (entity: QrEntity) => (entity === "link" ? qrLinks : pixKeys);
 
 export class DrizzleQrRepository implements QrRepository {
   constructor(private readonly run: RunInContext) {}
 
-  listModules(scope: ContentScope): Promise<ContentModule[]> {
-    return this.run(scope, (tx) =>
+  async listModules(scope: ContentScope): Promise<QrModule[]> {
+    const rows = await this.run(scope, (tx) =>
       tx
         .select(moduleColumns)
         .from(tenantModules)
         .where(and(eq(tenantModules.tenantId, scope.tenantId), eq(tenantModules.moduleType, "qrcodes")))
         .orderBy(asc(tenantModules.position)),
     );
+    return rows.map(toQrModule);
   }
 
-  async findModule(scope: ContentScope, moduleSlug: string): Promise<ContentModule | null> {
+  async findModule(scope: ContentScope, moduleSlug: string): Promise<QrModule | null> {
     const [row] = await this.run(scope, (tx) =>
       tx
         .select(moduleColumns)
@@ -34,7 +40,7 @@ export class DrizzleQrRepository implements QrRepository {
         )
         .limit(1),
     );
-    return row ?? null;
+    return row ? toQrModule(row) : null;
   }
 
   links(scope: ContentScope, moduleId: string): Promise<QrLink[]> {

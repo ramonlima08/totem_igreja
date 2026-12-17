@@ -1,6 +1,7 @@
 import type { EventTheme } from "@/shared/kernel/event-themes";
 import type { KioskOrientation } from "@/shared/kernel/kiosk-orientation";
 import type { FormSchema, ModuleTypeKey } from "@/shared/kernel/module-types";
+import type { QrKind } from "@/shared/kernel/qr-kinds";
 
 import type { SubmissionKind } from "./submission";
 
@@ -111,5 +112,5 @@ export type KioskModule =
   | (ModuleBase<"enrollable"> & { items: KioskItem[] })
   | (ModuleBase<"directory"> & { groups: LifeGroup[] })
   | ModuleBase<"form">
-  | (ModuleBase<"qrcodes"> & { links: QrLink[]; pix: PixOption[] })
+  | (ModuleBase<"qrcodes"> & { qrKind: QrKind; links: QrLink[]; pix: PixOption[] })
   | (ModuleBase<"media"> & { testimonies: Testimony[] });

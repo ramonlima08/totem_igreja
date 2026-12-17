@@ -9,7 +9,7 @@ import { EnrollableView } from "./enrollable-view";
 import { ModuleIcon } from "@/shared/ui/icons";
 import { KioskForm } from "./kiosk-form";
 import type { Navigate, Screen } from "./kiosk-app";
-import { MediaView, PageView, PeopleView, QrCodesView, ScheduleView } from "./views";
+import { MediaView, PageView, PeopleView, LinksView, PixView, ScheduleView } from "./views";
 
 type ModuleScreenProps = {
   snapshot: KioskSnapshot;
@@ -91,7 +91,7 @@ function ModuleContent({
     case "directory":
       return <DirectoryView kioskModule={kioskModule} navigate={navigate} />;
     case "qrcodes":
-      return <QrCodesView links={kioskModule.links} pix={kioskModule.pix} />;
+      return kioskModule.qrKind === "pix" ? <PixView pix={kioskModule.pix} /> : <LinksView links={kioskModule.links} />;
     case "media":
       return <MediaView testimonies={kioskModule.testimonies} />;
     case "form":

@@ -25,6 +25,8 @@ export const ContentErrors = {
   leaderNotFound: () => domainError("leader_not_found", "Pessoa não encontrada."),
   sectionNotFound: () => domainError("section_not_found", "Um dos blocos foi removido por outra pessoa. Recarregue a página."),
   qrEntryNotFound: () => domainError("qr_entry_not_found", "Item não encontrado. Recarregue a página."),
+  wrongQrKind: (kind: "pix" | "links") =>
+    domainError("wrong_qr_kind", kind === "pix" ? "Este módulo aceita só chaves Pix." : "Este módulo aceita só redes sociais e links."),
   standbySlideNotFound: () => domainError("standby_slide_not_found", "Arte não encontrada. Recarregue a página."),
   tooManyStandbySlides: (max: number) => domainError("too_many_standby_slides", `A tela de descanso aceita no máximo ${max} artes.`),
   invalidOrientation: () => domainError("invalid_orientation", "Escolha horizontal ou vertical."),
